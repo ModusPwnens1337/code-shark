@@ -55,7 +55,7 @@ function toolRecords(record: JsonObject, { tool, input, output }: ToolCall, read
 }
 
 export function fromCodex(payload: JsonObject, readFile: ReadFile): JsonObject[] {
-    if (payload.hook_event_name === 'SubagentStart') return []
+    if (payload.hook_event_name === 'SubagentStart' || payload.hook_event_name === 'SessionEnd') return []
     const tool = text(payload.tool_name)
     if (!tool) return [payload]
     const isPost = payload.hook_event_name === 'PostToolUse'

@@ -18,7 +18,11 @@ export const COPILOT_EVENTS = ['SessionStart', 'UserPromptSubmit', 'PreToolUse',
 
 export const COPILOT_HOOKS_FILE = 'codeshark.json'
 
-export const COMMAND_FILES = ['shark-kickoff.md', 'shark-build.md', 'shark-review.md']
+export const SKILL_NAMES = ['shark-kickoff', 'shark-build', 'shark-review']
+
+export const OLD_COMMAND_FILES = ['shark-kickoff.md', 'shark-build.md', 'shark-review.md']
+
+export const SKILL_MARKER = 'Code Shark'
 
 export type HookCommand = { type: string; command?: string; [key: string]: unknown }
 

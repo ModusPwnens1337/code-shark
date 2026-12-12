@@ -18,53 +18,68 @@ class MemoryRepository implements SetupRepository {
     }
 }
 
-const PATHS = { projectDir: '/work/petshop', homeDir: '/home/dev', nodePath: '/usr/bin/node', hookScript: '/opt/codeshark/dist/codeshark-hook.js', commandsDir: '/opt/codeshark/plugin/commands' }
+const PATHS = { projectDir: '/work/petshop', homeDir: '/home/dev', nodePath: '/usr/bin/node', hookScript: '/opt/codeshark/dist/codeshark-hook.js', skillsDir: '/opt/codeshark/plugin/skills' }
 
-const COMMANDS = {
-    '/opt/codeshark/plugin/commands/shark-kickoff.md': 'kickoff',
-    '/opt/codeshark/plugin/commands/shark-build.md': 'build',
-    '/opt/codeshark/plugin/commands/shark-review.md': 'review',
+const SKILLS = {
+    '/opt/codeshark/plugin/skills/shark-kickoff/SKILL.md': 'Code Shark kickoff',
+    '/opt/codeshark/plugin/skills/shark-build/SKILL.md': 'Code Shark build',
+    '/opt/codeshark/plugin/skills/shark-review/SKILL.md': 'Code Shark review',
 }
 
 const SETTINGS = '/work/petshop/.claude/settings.local.json'
 
+const OLD_COMMAND = '/work/petshop/.claude/commands/shark-build.md'
+
 describe('SetupService', () => {
-    test('plans the hook settings and the three commands, then writes them', async () => {
-        const repository = new MemoryRepository({ ...COMMANDS })
+    test('adds the Claude hook and the skills, and removes the old commands', async () => {
+        const repository = new MemoryRepository({ ...SKILLS, [OLD_COMMAND]: 'Code Shark (http://localhost:7777) draws' })
         const service = new SetupService(repository, PATHS)
 
         const steps = await service.planInstall([AgentName.Claude])
         await service.apply(steps)
 
-        expect(steps.map((step) => step.summary)).toEqual([
+        expect([...new Set(steps.map((step) => step.summary))]).toEqual([
             'Add the Code Shark hook on 7 Claude Code events in .claude/settings.local.json',
-            'Add the /shark-kickoff command',
-            'Add the /shark-build command',
-            'Add the /shark-review command',
+            'Remove the old /shark-* commands from .claude/commands (the skills replace them)',
+            'Add the shark-kickoff, shark-build and shark-review skills for Claude Code in ~/.claude/skills',
         ])
         expect(JSON.parse(repository.files[SETTINGS]).hooks.PreToolUse[0].hooks[0].command).toContain('codeshark-hook.js')
-        expect(repository.files['/work/petshop/.claude/commands/shark-build.md']).toBe('build')
+        expect(repository.files['/home/dev/.claude/skills/shark-build/SKILL.md']).toBe('Code Shark build')
+        expect(repository.files[OLD_COMMAND]).toBeUndefined()
+    })
+
+    test('shares one set of skills between Copilot and Codex', async () => {
+        const repository = new MemoryRepository({ ...SKILLS })
+        const service = new SetupService(repository, PATHS)
+
+        await service.apply(await service.planInstall([AgentName.Copilot, AgentName.Codex]))
+
+        expect(Object.keys(repository.files).filter((path) => path.includes('/skills/') && path.startsWith('/home'))).toEqual([
+            '/home/dev/.agents/skills/shark-kickoff/SKILL.md',
+            '/home/dev/.agents/skills/shark-build/SKILL.md',
+            '/home/dev/.agents/skills/shark-review/SKILL.md',
+        ])
     })
 
     test('has nothing to do once installed', async () => {
-        const repository = new MemoryRepository({ ...COMMANDS })
+        const repository = new MemoryRepository({ ...SKILLS })
         const service = new SetupService(repository, PATHS)
         await service.apply(await service.planInstall([AgentName.Claude]))
 
         expect(await service.planInstall([AgentName.Claude])).toEqual([])
     })
 
-    test('uninstalls the hook and only commands that are still ours', async () => {
-        const repository = new MemoryRepository({ ...COMMANDS })
+    test('uninstalls the hook and only skills that are still ours', async () => {
+        const repository = new MemoryRepository({ ...SKILLS })
         const service = new SetupService(repository, PATHS)
         await service.apply(await service.planInstall([AgentName.Claude]))
-        repository.files['/work/petshop/.claude/commands/shark-review.md'] = 'my own review'
+        repository.files['/home/dev/.claude/skills/shark-review/SKILL.md'] = 'my own review'
 
         await service.apply(await service.planUninstall())
 
         expect(repository.files[SETTINGS]).toBe('{}\n')
-        expect(repository.files['/work/petshop/.claude/commands/shark-build.md']).toBeUndefined()
-        expect(repository.files['/work/petshop/.claude/commands/shark-review.md']).toBe('my own review')
+        expect(repository.files['/home/dev/.claude/skills/shark-build/SKILL.md']).toBeUndefined()
+        expect(repository.files['/home/dev/.claude/skills/shark-review/SKILL.md']).toBe('my own review')
     })
 
     test('saves the chosen folders, keeping other config', async () => {

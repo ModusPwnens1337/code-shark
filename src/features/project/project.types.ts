@@ -10,6 +10,8 @@ export type ProjectFile = {
     roots: string[]
     skip: string[]
     port: number
+    plansFolder?: string
+    process?: { kickoff?: string; review?: string }
 }
 
 export type ProjectConfig = ProjectFile & {

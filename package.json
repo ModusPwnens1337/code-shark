@@ -41,7 +41,7 @@
   },
   "files": [
     "dist",
-    "plugin/commands"
+    "plugin/skills"
   ],
   "engines": {
     "node": ">=20"

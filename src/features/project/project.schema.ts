@@ -11,4 +11,6 @@ export const ProjectFileSchema = z.object({
     roots: z.array(RelativeFolderSchema).min(1).default([WHOLE_PROJECT]),
     skip: z.array(RelativeFolderSchema).default([]),
     port: z.number().int().min(1).max(65535).default(DEFAULT_PORT),
+    plansFolder: RelativeFolderSchema.optional(),
+    process: z.object({ kickoff: z.string().min(1).optional(), review: z.string().min(1).optional() }).optional(),
 })

@@ -4,6 +4,8 @@ import { join, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { startServer } from '@/src/endpoints/codeSharkServer'
 import { createOceanMapService } from '@/src/features/oceanMap/oceanMap.factory'
+import { createTreasureMapsService } from '@/src/features/treasureMaps/treasureMaps.factory'
+import { checkMap, checkReview } from '@/src/features/treasureMaps/treasureCheck.mapper'
 import { runHook } from '@/src/features/hook/hook.service'
 import { SetupDataSource } from '@/src/features/setup/setup.dataSource'
 import { SetupService } from '@/src/features/setup/setup.service'
@@ -24,6 +26,7 @@ Usage: codeshark <command>
   init [--yes] [--roots a,b] [--agent claude,copilot,codex]
                                 Choose the folders to map and the agents to watch
   uninstall [--yes]             Remove the hook and commands that init added
+  check <slug>                  Check a treasure map or review file the agent wrote
   index                         Rebuild the map of the code
   hook                          Record one hook event from stdin (the agent runs this)
 `
@@ -100,7 +103,7 @@ function setupService(): SetupService {
     const hookScript = join(root, 'dist', HOOK_SCRIPT)
     if (!existsSync(hookScript)) throw new Error(`${hookScript} is missing. Run npm run build in ${root} first.`)
     const { baseDir } = codeSharkEnvironment()
-    return new SetupService(new SetupDataSource(), { projectDir: baseDir, homeDir: homedir(), nodePath: 'node', hookScript, commandsDir: join(root, 'plugin', 'commands') })
+    return new SetupService(new SetupDataSource(), { projectDir: baseDir, homeDir: homedir(), nodePath: 'node', hookScript, skillsDir: join(root, 'plugin', 'skills') })
 }
 
 async function applyWithConsent(steps: SetupStep[], args: string[], done: string): Promise<boolean> {
@@ -110,7 +113,7 @@ async function applyWithConsent(steps: SetupStep[], args: string[], done: string
         return false
     }
     say(`\nIn ${baseDir}, Code Shark will:`)
-    steps.forEach((step) => say(`  ${step.summary}`))
+    new Set(steps.map((step) => step.summary)).forEach((summary) => say(`  ${summary}`))
     if (!args.includes('--yes') && !(await confirm('Go ahead?'))) {
         say('Nothing changed.')
         return false
@@ -137,7 +140,18 @@ async function uninstall(args: string[]): Promise<void> {
     await applyWithConsent(await setupService().planUninstall(), args, 'Done. Recorded dives are still in .codeshark/. Delete that folder to remove them.')
 }
 
-const COMMANDS: Record<string, (args: string[]) => Promise<void>> = { start, index, init, uninstall, hook: runHook }
+async function check([name]: string[]): Promise<void> {
+    if (!name) throw new Error('Say which map to check: codeshark check <slug>')
+    const { baseDir } = codeSharkEnvironment()
+    const service = createTreasureMapsService()
+    const exists = (path: string) => existsSync(join(baseDir, path))
+    const reports = [checkMap(name, await service.getMap(name), exists), checkReview(name, await service.getReview(name), exists)]
+    if (!reports.some((report) => report.found)) throw new Error(`There is no map or review called ${name} in .codeshark/`)
+    reports.forEach((report) => report.lines.forEach(say))
+    if (reports.some((report) => report.found && !report.valid)) process.exitCode = 1
+}
+
+const COMMANDS: Record<string, (args: string[]) => Promise<void>> = { start, index, init, uninstall, check, hook: runHook }
 
 export async function runCli(argv: string[]): Promise<void> {
     const [name, ...args] = argv
