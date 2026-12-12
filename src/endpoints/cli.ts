@@ -82,7 +82,7 @@ function setupService(): SetupService {
     const hookScript = join(root, 'dist', HOOK_SCRIPT)
     if (!existsSync(hookScript)) throw new Error(`${hookScript} is missing. Run npm run build in ${root} first.`)
     const { baseDir } = codeSharkEnvironment()
-    return new SetupService(new SetupDataSource(), { projectDir: baseDir, nodePath: process.execPath, hookScript, commandsDir: join(root, 'plugin', 'commands') })
+    return new SetupService(new SetupDataSource(), { projectDir: baseDir, nodePath: 'node', hookScript, commandsDir: join(root, 'plugin', 'commands') })
 }
 
 async function applyWithConsent(steps: SetupStep[], args: string[], done: string): Promise<boolean> {
