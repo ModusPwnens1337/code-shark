@@ -20,6 +20,15 @@ export class CodeViewer {
         this.lines = document.getElementById('code-lines')
         this.followButton = document.getElementById('code-follow')
         this.followButton.addEventListener('click', () => this.setFollowing(!this.following))
+        this.range = null
+        this.editorButton = document.getElementById('code-editor')
+        this.editorButton.hidden = window.parent === window
+        this.editorButton.addEventListener('click', () => this.openInEditor())
+    }
+
+    openInEditor() {
+        if (!this.renderedPath) return
+        window.parent.postMessage({ type: 'codeshark:open', path: this.renderedPath, line: this.range?.line ?? null, endLine: this.range?.endLine ?? null }, '*')
     }
 
     setFollowing(on) {
@@ -113,6 +122,7 @@ export class CodeViewer {
     mark(range, tone) {
         for (const line of this.marked) line.classList.remove(...TONES)
         this.marked = []
+        this.range = range
         if (!range) return
         const last = Math.min(range.endLine ?? range.line, range.line + MAX_MARKED_LINES, this.lines.children.length)
         for (let n = range.line; n <= last; n++) {

@@ -13,15 +13,18 @@
     "build": "tsc --noEmit",
     "test": "jest",
     "format": "prettier --write \"src/**/*.{ts,mjs}\"",
-    "validate": "npm run lint && npm run build && npm run test"
+    "validate": "npm run lint && npm run build && npm run test",
+    "package:extension": "npm run bundle && cd extension && vsce package --no-dependencies --allow-missing-repository --skip-license"
   },
   "devDependencies": {
     "@highlightjs/cdn-assets": "11.9.0",
     "@jest/globals": "29.7.0",
     "@types/jest": "29.5.12",
     "@types/node": "24.19.2",
+    "@types/vscode": "1.95.0",
     "@typescript-eslint/eslint-plugin": "7.5.0",
     "@typescript-eslint/parser": "7.5.0",
+    "@vscode/vsce": "3.2.1",
     "d3-hierarchy": "3.1.2",
     "esbuild": "0.25.12",
     "eslint": "8.57.0",

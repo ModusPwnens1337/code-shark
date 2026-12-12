@@ -1,5 +1,5 @@
 import { build } from 'esbuild'
-import { chmod, copyFile, mkdir, readdir, rm } from 'node:fs/promises'
+import { chmod, copyFile, cp, mkdir, readdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -24,4 +24,11 @@ for (const name of await readdir(site)) {
 }
 for (const [name, source] of Object.entries(vendor)) await copyFile(join(root, source), join(dist, 'assets/vendor', name))
 
-process.stdout.write(`Built ${dist}\n`)
+const extension = join(root, 'extension')
+await rm(join(extension, 'dist'), { recursive: true, force: true })
+await rm(join(extension, 'plugin'), { recursive: true, force: true })
+await cp(dist, join(extension, 'dist'), { recursive: true })
+await cp(join(root, 'plugin/skills'), join(extension, 'plugin/skills'), { recursive: true })
+await build({ ...shared, entryPoints: [join(root, 'src/extension/extension.ts')], outfile: join(extension, 'dist/extension.js'), external: ['vscode'] })
+
+process.stdout.write(`Built ${dist} and ${extension}\n`)

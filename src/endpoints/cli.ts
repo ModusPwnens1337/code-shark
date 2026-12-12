@@ -9,7 +9,8 @@ import { checkMap, checkReview } from '@/src/features/treasureMaps/treasureCheck
 import { runHook } from '@/src/features/hook/hook.service'
 import { SetupDataSource } from '@/src/features/setup/setup.dataSource'
 import { SetupService } from '@/src/features/setup/setup.service'
-import { HOOK_SCRIPT, SetupStep } from '@/src/features/setup/setup.types'
+import { SetupStep } from '@/src/features/setup/setup.types'
+import { HOOK_COMMAND_PATH, installHook } from '@/src/utility/hookInstall.utility'
 import { defaultFolders, folderLines, toRoots, toggleFolders } from '@/src/features/setup/folderChoice.mapper'
 import { CONFIG_FILE, WHOLE_PROJECT } from '@/src/features/project/project.types'
 import { agentLines, defaultAgents, parseAgents, toggleAgents } from '@/src/features/setup/agentChoice.mapper'
@@ -88,11 +89,20 @@ async function index(): Promise<void> {
     say(`Mapped ${built.files} files and ${built.symbols} functions and classes in ${built.ms}ms`)
 }
 
+function refreshHook(): void {
+    try {
+        installHook(packageRoot())
+    } catch {
+        say('The hook is not built yet, so agent sessions will not be recorded. Run npm run bundle.')
+    }
+}
+
 async function start(args: string[]): Promise<void> {
     if (flagValue(args, '--port')) process.env.PORT = flagValue(args, '--port')
     const environment = codeSharkEnvironment()
     ensureDataFolder(environment.dataDir)
     say(`Project: ${environment.baseDir}`)
+    refreshHook()
     if (!existsSync(join(environment.dataDir, 'index.json'))) await index()
     const port = await startServer(environment.port)
     say(`Code Shark is swimming at http://localhost:${port}`)
@@ -100,10 +110,9 @@ async function start(args: string[]): Promise<void> {
 
 function setupService(): SetupService {
     const root = packageRoot()
-    const hookScript = join(root, 'dist', HOOK_SCRIPT)
-    if (!existsSync(hookScript)) throw new Error(`${hookScript} is missing. Run npm run build in ${root} first.`)
+    installHook(root)
     const { baseDir } = codeSharkEnvironment()
-    return new SetupService(new SetupDataSource(), { projectDir: baseDir, homeDir: homedir(), nodePath: 'node', hookScript, skillsDir: join(root, 'plugin', 'skills') })
+    return new SetupService(new SetupDataSource(), { projectDir: baseDir, homeDir: homedir(), nodePath: 'node', hookScript: HOOK_COMMAND_PATH, skillsDir: join(root, 'plugin', 'skills') })
 }
 
 async function applyWithConsent(steps: SetupStep[], args: string[], done: string): Promise<boolean> {

@@ -10,7 +10,7 @@ function quote(path: string): string {
 
 export function hookCommand(nodePath: string, hookScript: string, agent: string, projectDir?: string): string {
     const project = projectDir ? ` --project ${quote(projectDir)}` : ''
-    return `${quote(nodePath)} ${quote(hookScript)} --agent ${agent}${project}`
+    return `${quote(nodePath)} "${hookScript.replace(/(["\\`])/g, '\\$1')}" --agent ${agent}${project}`
 }
 
 function withoutOurs(groups: HookGroup[]): HookGroup[] {

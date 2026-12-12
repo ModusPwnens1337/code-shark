@@ -10,6 +10,7 @@ const REPLAY_MARKUP = `<aside class="panel dives" aria-label="Recorded dives"><h
   <div class="code-head">
     <div class="code-title"><b id="code-path"></b><span id="code-meta"></span></div>
     <button id="code-follow" type="button" aria-pressed="true" title="Show the lines the agent reads and edits">Follow agent</button>
+    <button id="code-editor" type="button" hidden title="Open this file in the editor at these lines">Open in editor</button>
     <button id="code-close" type="button" aria-label="Close the code (Esc)">✕</button>
   </div>
   <div id="code-symbols" class="code-symbols" hidden></div>
