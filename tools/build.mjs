@@ -1,0 +1,27 @@
+import { build } from 'esbuild'
+import { chmod, copyFile, mkdir, readdir, rm } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)))
+const dist = join(root, 'dist')
+const site = join(root, 'src/features/site')
+const vendor = {
+    'd3-hierarchy.min.js': 'node_modules/d3-hierarchy/dist/d3-hierarchy.min.js',
+    'highlight.min.js': 'node_modules/@highlightjs/cdn-assets/highlight.min.js',
+}
+
+await rm(dist, { recursive: true, force: true })
+await mkdir(join(dist, 'assets/vendor'), { recursive: true })
+
+const shared = { bundle: true, platform: 'node', target: 'node20', format: 'cjs', tsconfig: join(root, 'tsconfig.json'), logLevel: 'warning' }
+await build({ ...shared, entryPoints: [join(root, 'src/endpoints/cli.script.ts')], outfile: join(dist, 'cli.js'), banner: { js: '#!/usr/bin/env node' } })
+await build({ ...shared, entryPoints: [join(root, 'src/endpoints/hook.script.ts')], outfile: join(dist, 'codeshark-hook.js') })
+await chmod(join(dist, 'cli.js'), 0o755)
+
+for (const name of await readdir(site)) {
+    if (name.endsWith('.browser.mjs')) await copyFile(join(site, name), join(dist, 'assets', name))
+}
+for (const [name, source] of Object.entries(vendor)) await copyFile(join(root, source), join(dist, 'assets/vendor', name))
+
+process.stdout.write(`Built ${dist}\n`)

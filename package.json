@@ -1,0 +1,49 @@
+{
+  "name": "codeshark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Watch your AI coding agent swim through your codebase, live.",
+  "scripts": {
+    "start": "tsx src/endpoints/codeSharkServer.script.ts",
+    "cli": "tsx src/endpoints/cli.script.ts",
+    "index": "tsx src/features/oceanMap/scripts/buildIndex.script.ts",
+    "bundle": "node tools/build.mjs",
+    "prepack": "npm run bundle",
+    "lint": "eslint . --ext .ts",
+    "build": "tsc --noEmit",
+    "test": "jest",
+    "format": "prettier --write \"src/**/*.{ts,mjs}\"",
+    "validate": "npm run lint && npm run build && npm run test"
+  },
+  "devDependencies": {
+    "@highlightjs/cdn-assets": "11.9.0",
+    "@jest/globals": "29.7.0",
+    "@types/jest": "29.5.12",
+    "@types/node": "24.19.2",
+    "@typescript-eslint/eslint-plugin": "7.5.0",
+    "@typescript-eslint/parser": "7.5.0",
+    "d3-hierarchy": "3.1.2",
+    "esbuild": "0.25.12",
+    "eslint": "8.57.0",
+    "eslint-config-airbnb-base": "15.0.0",
+    "eslint-config-airbnb-typescript": "18.0.0",
+    "eslint-config-prettier": "9.1.0",
+    "eslint-plugin-import": "2.29.1",
+    "jest": "29.7.0",
+    "prettier": "3.2.5",
+    "ts-jest": "29.1.2",
+    "tsx": "4.22.4",
+    "typescript": "5.4.4",
+    "zod": "3.23.3"
+  },
+  "bin": {
+    "codeshark": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "plugin/commands"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

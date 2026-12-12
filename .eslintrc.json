@@ -1,0 +1,56 @@
+{
+    "env": {
+        "browser": false,
+        "es2021": true
+    },
+    "plugins": ["@typescript-eslint"],
+    "extends": [
+        "eslint:recommended",
+        "airbnb-base",
+        "airbnb-typescript/base",
+        "plugin:@typescript-eslint/recommended",
+        "prettier"
+    ],
+    "parser": "@typescript-eslint/parser",
+    "parserOptions": {
+        "ecmaVersion": "latest",
+        "sourceType": "module",
+        "project": "./tsconfig.json"
+    },
+    "rules": {
+        "prefer-destructuring": "off",
+        "import/prefer-default-export": "off",
+        "import/no-extraneous-dependencies": "off",
+        "class-methods-use-this": "off",
+        "no-restricted-imports": ["error", {
+            "patterns": [{ "group": [".*"], "message": "Use @/src/ imports instead of relative paths." }]
+        }],
+        "import/extensions": [
+            "error",
+            "ignorePackages",
+            {
+                "": "never",
+                "js": "never",
+                "ts": "never"
+            }
+        ],
+        "no-restricted-syntax": "off",
+        "no-await-in-loop": "off",
+        "max-classes-per-file": "off",
+        "no-continue": "off",
+        "max-lines": ["error", { "max": 300 }],
+        "max-lines-per-function": ["error", { "max": 50 }],
+        "complexity": ["error", 10],
+        "max-depth": ["error", 4],
+        "max-params": ["error", 4]
+    },
+    "overrides": [
+        {
+            "files": ["src/**/tests/**/*.ts"],
+            "rules": {
+                "max-lines-per-function": "off"
+            }
+        }
+    ],
+    "ignorePatterns": ["node_modules/", "sessions/", "maps/", "tools/", "*.cjs", "*.mjs"]
+}
