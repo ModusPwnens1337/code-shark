@@ -63,6 +63,7 @@ export type SharkEvent = {
     sessionId: string
     agentId: string | null
     agentType: string | null
+    agent: string
     kind: SharkEventKind
     tool: string | null
     toolUseId: string | null

@@ -14,6 +14,7 @@ export const HookPayloadSchema = z
         tool_response: z.unknown().optional(),
         agent_id: z.string().optional(),
         agent_type: z.string().optional(),
+        agent: z.string().optional(),
     })
     .passthrough()
 

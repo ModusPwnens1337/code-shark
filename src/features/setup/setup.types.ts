@@ -2,9 +2,21 @@ export const HOOK_SCRIPT = 'codeshark-hook.js'
 
 export const LEGACY_HOOK_SCRIPT = 'code-shark/plugin/hooks/emit.sh'
 
-export const TOOL_EVENTS = ['PreToolUse', 'PostToolUse', 'PostToolUseFailure']
+export type HookEvents = { tool: string[]; session: string[] }
 
-export const SESSION_EVENTS = ['SessionStart', 'UserPromptSubmit', 'SubagentStop', 'Stop']
+export const CLAUDE_EVENTS: HookEvents = {
+    tool: ['PreToolUse', 'PostToolUse', 'PostToolUseFailure'],
+    session: ['SessionStart', 'UserPromptSubmit', 'SubagentStop', 'Stop'],
+}
+
+export const CODEX_EVENTS: HookEvents = {
+    tool: ['PreToolUse', 'PostToolUse'],
+    session: ['SessionStart', 'UserPromptSubmit', 'SubagentStop', 'Stop'],
+}
+
+export const COPILOT_EVENTS = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'SubagentStop', 'Stop']
+
+export const COPILOT_HOOKS_FILE = 'codeshark.json'
 
 export const COMMAND_FILES = ['shark-kickoff.md', 'shark-build.md', 'shark-review.md']
 

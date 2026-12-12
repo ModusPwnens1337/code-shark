@@ -9,7 +9,7 @@ const REPLAY_MARKUP = `<aside class="panel dives" aria-label="Recorded dives"><h
 <aside class="panel code" aria-label="Code">
   <div class="code-head">
     <div class="code-title"><b id="code-path"></b><span id="code-meta"></span></div>
-    <button id="code-follow" type="button" aria-pressed="true" title="Show the lines Claude reads and edits">Follow Claude</button>
+    <button id="code-follow" type="button" aria-pressed="true" title="Show the lines the agent reads and edits">Follow agent</button>
     <button id="code-close" type="button" aria-label="Close the code (Esc)">✕</button>
   </div>
   <div id="code-symbols" class="code-symbols" hidden></div>
@@ -56,7 +56,7 @@ export function sitePage(): string {
     <button id="dives-toggle" type="button" aria-pressed="false" title="Replay a recorded session">Dives</button>
     <button id="log-toggle" type="button" aria-pressed="false" title="Show every event">Log</button>
     <button id="fit" type="button" aria-pressed="false" title="Show the whole ocean (0)">Fit</button>
-    <button id="follow" type="button" aria-pressed="false" title="Camera follows Claude, or the shark while Claude is idle (F)">Follow</button>
+    <button id="follow" type="button" aria-pressed="false" title="Camera follows the agent, or the shark while the agent is idle (F)">Follow</button>
     <button id="pin" type="button" aria-pressed="false">Pin</button>
   </div>
 </header>

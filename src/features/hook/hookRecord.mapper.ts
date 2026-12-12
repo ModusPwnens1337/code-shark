@@ -1,16 +1,10 @@
+import { Json, JsonObject, isObject } from '@/src/features/hook/hook.types'
+
 export const MAX_STRING_LENGTH = 2000
 
 const TAIL_LENGTH = 1990
 
 const SESSION_ID = /^[\w-]+$/
-
-type Json = string | number | boolean | null | Json[] | { [key: string]: Json }
-
-type JsonObject = { [key: string]: Json }
-
-function isObject(value: Json | undefined): value is JsonObject {
-    return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function without(value: JsonObject, ...keys: string[]): JsonObject {
     return Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key)))

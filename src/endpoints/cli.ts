@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { join, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { startServer } from '@/src/endpoints/codeSharkServer'
@@ -9,6 +10,8 @@ import { SetupService } from '@/src/features/setup/setup.service'
 import { HOOK_SCRIPT, SetupStep } from '@/src/features/setup/setup.types'
 import { defaultFolders, folderLines, toRoots, toggleFolders } from '@/src/features/setup/folderChoice.mapper'
 import { CONFIG_FILE, WHOLE_PROJECT } from '@/src/features/project/project.types'
+import { agentLines, defaultAgents, parseAgents, toggleAgents } from '@/src/features/setup/agentChoice.mapper'
+import { AgentName } from '@/src/features/hook/hook.types'
 import { ensureDataFolder } from '@/src/utility/dataFolder.utility'
 import { codeSharkEnvironment, resetEnvironment } from '@/src/utility/environment.utility'
 import { packageRoot } from '@/src/utility/packageRoot.utility'
@@ -17,11 +20,12 @@ const USAGE = `Code Shark: watch your AI agent swim through your code.
 
 Usage: codeshark <command>
 
-  start [--port N]            Map the project and open the ocean at http://localhost:7777
-  init [--yes] [--roots a,b]  Choose the folders to map and hook Claude Code up
-  uninstall [--yes]           Remove the hook and commands that init added
-  index                       Rebuild the map of the code
-  hook                        Record one hook event from stdin (the agent runs this)
+  start [--port N]              Map the project and open the ocean at http://localhost:7777
+  init [--yes] [--roots a,b] [--agent claude,copilot,codex]
+                                Choose the folders to map and the agents to watch
+  uninstall [--yes]             Remove the hook and commands that init added
+  index                         Rebuild the map of the code
+  hook                          Record one hook event from stdin (the agent runs this)
 `
 
 function say(text: string): void {
@@ -62,6 +66,20 @@ async function chooseRoots(args: string[]): Promise<string[]> {
     }
 }
 
+async function chooseAgents(args: string[]): Promise<AgentName[]> {
+    const given = flagValue(args, '--agent')
+    if (given) return parseAgents(given)
+    let chosen = defaultAgents(homedir(), existsSync)
+    if (args.includes('--yes') || !process.stdin.isTTY) return [...chosen]
+    for (;;) {
+        say('\nWhich agents should Code Shark watch?')
+        agentLines(chosen).forEach(say)
+        const answer = await ask('Type numbers to switch agents on or off, or press Enter to keep these: ')
+        if (!answer) return [...chosen]
+        chosen = toggleAgents(chosen, answer)
+    }
+}
+
 async function index(): Promise<void> {
     const built = await createOceanMapService().buildIndex()
     say(`Mapped ${built.files} files and ${built.symbols} functions and classes in ${built.ms}ms`)
@@ -82,7 +100,7 @@ function setupService(): SetupService {
     const hookScript = join(root, 'dist', HOOK_SCRIPT)
     if (!existsSync(hookScript)) throw new Error(`${hookScript} is missing. Run npm run build in ${root} first.`)
     const { baseDir } = codeSharkEnvironment()
-    return new SetupService(new SetupDataSource(), { projectDir: baseDir, nodePath: 'node', hookScript, commandsDir: join(root, 'plugin', 'commands') })
+    return new SetupService(new SetupDataSource(), { projectDir: baseDir, homeDir: homedir(), nodePath: 'node', hookScript, commandsDir: join(root, 'plugin', 'commands') })
 }
 
 async function applyWithConsent(steps: SetupStep[], args: string[], done: string): Promise<boolean> {
@@ -107,7 +125,9 @@ async function init(args: string[]): Promise<void> {
     ensureDataFolder(codeSharkEnvironment().dataDir)
     const service = setupService()
     const configSteps = await service.planConfig(await chooseRoots(args))
-    const applied = await applyWithConsent([...configSteps, ...(await service.planInstall())], args, 'Done. Start Code Shark with: codeshark start. New Claude Code sessions here will swim live.')
+    const agents = await chooseAgents(args)
+    const applied = await applyWithConsent([...configSteps, ...(await service.planInstall(agents))], args, 'Done. Start Code Shark with: codeshark start. New agent sessions here will swim live.')
+    if (applied && agents.includes(AgentName.Codex)) say('Codex asks you to trust new hooks: run /hooks in Codex (or Settings > Hooks in its extension) and trust the Code Shark hook.')
     if (!applied || !configSteps.length) return
     resetEnvironment()
     await index()

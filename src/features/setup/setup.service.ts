@@ -1,11 +1,13 @@
 import { join, relative } from 'node:path'
-import { hasCodeSharkHooks, hookCommand, withCodeSharkHooks, withoutCodeSharkHooks } from '@/src/features/setup/claudeSettings.mapper'
+import { copilotHooksFile, hasCodeSharkHooks, hookCommand, withCodeSharkHooks, withoutCodeSharkHooks } from '@/src/features/setup/claudeSettings.mapper'
 import { SetupRepository } from '@/src/features/setup/setup.repository'
-import { COMMAND_FILES, ClaudeSettings, SetupStep } from '@/src/features/setup/setup.types'
+import { CLAUDE_EVENTS, CODEX_EVENTS, COMMAND_FILES, COPILOT_EVENTS, COPILOT_HOOKS_FILE, ClaudeSettings, HOOK_SCRIPT, HookEvents, SetupStep } from '@/src/features/setup/setup.types'
 import { CONFIG_FILE, WHOLE_PROJECT } from '@/src/features/project/project.types'
+import { AgentName } from '@/src/features/hook/hook.types'
 
 export type SetupPaths = {
     projectDir: string
+    homeDir: string
     nodePath: string
     hookScript: string
     commandsDir: string
@@ -24,22 +26,35 @@ function parseSettings(text: string | null, path: string): ClaudeSettings {
     }
 }
 
+function changed(steps: SetupStep[]): SetupStep[] {
+    return steps.filter((step) => step.before !== step.after)
+}
+
 export class SetupService {
     constructor(
         private readonly repository: SetupRepository,
         private readonly paths: SetupPaths,
     ) {}
 
-    private get settingsPath(): string {
+    private get claudeSettingsPath(): string {
         return join(this.paths.projectDir, '.claude', 'settings.local.json')
     }
 
-    private commandPath(file: string): string {
-        return join(this.paths.projectDir, '.claude', 'commands', file)
+    private get copilotHooksPath(): string {
+        return join(process.env.COPILOT_HOME ?? join(this.paths.homeDir, '.copilot'), 'hooks', COPILOT_HOOKS_FILE)
+    }
+
+    private get codexHooksPath(): string {
+        return join(process.env.CODEX_HOME ?? join(this.paths.homeDir, '.codex'), 'hooks.json')
     }
 
     private label(path: string): string {
-        return relative(this.paths.projectDir, path)
+        if (path.startsWith(this.paths.projectDir)) return relative(this.paths.projectDir, path)
+        return path.startsWith(this.paths.homeDir) ? `~/${relative(this.paths.homeDir, path)}` : path
+    }
+
+    private command(agent: AgentName, projectDir?: string): string {
+        return hookCommand(this.paths.nodePath, this.paths.hookScript, agent, projectDir)
     }
 
     async planConfig(roots: string[]): Promise<SetupStep[]> {
@@ -52,32 +67,18 @@ export class SetupService {
         return after === before ? [] : [{ path, before, after, summary: `Map ${where} (saved in ${CONFIG_FILE})` }]
     }
 
-    async planInstall(): Promise<SetupStep[]> {
-        const before = await this.repository.readText(this.settingsPath)
-        const current = parseSettings(before, this.label(this.settingsPath))
-        const after = toJson(withCodeSharkHooks(current, hookCommand(this.paths.nodePath, this.paths.hookScript, this.paths.projectDir)))
-        const verb = hasCodeSharkHooks(current) ? 'Update' : 'Add'
-        const steps: SetupStep[] = [{ path: this.settingsPath, before, after, summary: `${verb} the Code Shark hook on 7 Claude Code events in ${this.label(this.settingsPath)}` }]
-        for (const file of COMMAND_FILES) {
-            const source = await this.repository.readText(join(this.paths.commandsDir, file))
-            const target = this.commandPath(file)
-            const existing = await this.repository.readText(target)
-            if (source !== null && existing !== source) steps.push({ path: target, before: existing, after: source, summary: `${existing === null ? 'Add' : 'Update'} the /${file.replace('.md', '')} command` })
-        }
-        return steps.filter((step) => step.before !== step.after)
+    async planInstall(agents: AgentName[]): Promise<SetupStep[]> {
+        const steps: SetupStep[] = []
+        if (agents.includes(AgentName.Claude)) steps.push(...(await this.planClaude()))
+        if (agents.includes(AgentName.Copilot)) steps.push(...(await this.planCopilot()))
+        if (agents.includes(AgentName.Codex)) steps.push(await this.planSettings(this.codexHooksPath, this.command(AgentName.Codex), CODEX_EVENTS, 'Codex'))
+        return changed(steps)
     }
 
     async planUninstall(): Promise<SetupStep[]> {
-        const before = await this.repository.readText(this.settingsPath)
-        const current = parseSettings(before, this.label(this.settingsPath))
-        const steps: SetupStep[] = []
-        if (hasCodeSharkHooks(current)) steps.push({ path: this.settingsPath, before, after: toJson(withoutCodeSharkHooks(current)), summary: `Remove the Code Shark hook from ${this.label(this.settingsPath)}` })
-        for (const file of COMMAND_FILES) {
-            const source = await this.repository.readText(join(this.paths.commandsDir, file))
-            const target = this.commandPath(file)
-            const existing = await this.repository.readText(target)
-            if (existing !== null && existing === source) steps.push({ path: target, before: existing, after: null, summary: `Remove the /${file.replace('.md', '')} command` })
-        }
+        const steps = [...(await this.unplanSettings(this.claudeSettingsPath)), ...(await this.unplanSettings(this.codexHooksPath)), ...(await this.unplanCommands())]
+        const copilot = await this.repository.readText(this.copilotHooksPath)
+        if (copilot?.includes(HOOK_SCRIPT)) steps.push({ path: this.copilotHooksPath, before: copilot, after: null, summary: `Remove ${this.label(this.copilotHooksPath)}` })
         return steps
     }
 
@@ -86,5 +87,49 @@ export class SetupService {
             if (step.after === null) await this.repository.remove(step.path)
             else await this.repository.writeText(step.path, step.after)
         }
+    }
+
+    private async planSettings(path: string, command: string, events: HookEvents, agentLabel: string): Promise<SetupStep> {
+        const before = await this.repository.readText(path)
+        const current = parseSettings(before, this.label(path))
+        const after = toJson(withCodeSharkHooks(current, command, events))
+        const verb = hasCodeSharkHooks(current) ? 'Update' : 'Add'
+        const count = events.tool.length + events.session.length
+        return { path, before, after, summary: `${verb} the Code Shark hook on ${count} ${agentLabel} events in ${this.label(path)}` }
+    }
+
+    private async planClaude(): Promise<SetupStep[]> {
+        const steps = [await this.planSettings(this.claudeSettingsPath, this.command(AgentName.Claude, this.paths.projectDir), CLAUDE_EVENTS, 'Claude Code')]
+        for (const file of COMMAND_FILES) {
+            const source = await this.repository.readText(join(this.paths.commandsDir, file))
+            const target = join(this.paths.projectDir, '.claude', 'commands', file)
+            const existing = await this.repository.readText(target)
+            if (source !== null) steps.push({ path: target, before: existing, after: source, summary: `${existing === null ? 'Add' : 'Update'} the /${file.replace('.md', '')} command` })
+        }
+        return steps
+    }
+
+    private async planCopilot(): Promise<SetupStep[]> {
+        const before = await this.repository.readText(this.copilotHooksPath)
+        const after = copilotHooksFile(this.command(AgentName.Copilot), COPILOT_EVENTS)
+        return [{ path: this.copilotHooksPath, before, after, summary: `${before === null ? 'Add' : 'Update'} the Code Shark hook for GitHub Copilot in ${this.label(this.copilotHooksPath)}` }]
+    }
+
+    private async unplanSettings(path: string): Promise<SetupStep[]> {
+        const before = await this.repository.readText(path)
+        const current = parseSettings(before, this.label(path))
+        if (!hasCodeSharkHooks(current)) return []
+        return [{ path, before, after: toJson(withoutCodeSharkHooks(current)), summary: `Remove the Code Shark hook from ${this.label(path)}` }]
+    }
+
+    private async unplanCommands(): Promise<SetupStep[]> {
+        const steps: SetupStep[] = []
+        for (const file of COMMAND_FILES) {
+            const source = await this.repository.readText(join(this.paths.commandsDir, file))
+            const target = join(this.paths.projectDir, '.claude', 'commands', file)
+            const existing = await this.repository.readText(target)
+            if (existing !== null && existing === source) steps.push({ path: target, before: existing, after: null, summary: `Remove the /${file.replace('.md', '')} command` })
+        }
+        return steps
     }
 }

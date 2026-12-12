@@ -1,14 +1,14 @@
 import { hasCodeSharkHooks, hookCommand, withCodeSharkHooks, withoutCodeSharkHooks } from '@/src/features/setup/claudeSettings.mapper'
 import { ClaudeSettings } from '@/src/features/setup/setup.types'
 
-const COMMAND = hookCommand('/usr/bin/node', '/opt/codeshark/dist/codeshark-hook.js', '/work/petshop')
+const COMMAND = hookCommand('/usr/bin/node', '/opt/codeshark/dist/codeshark-hook.js', 'claude', '/work/petshop')
 
 const OTHER_HOOK = { type: 'command', command: 'npm run lint' }
 
 describe('hookCommand', () => {
     test('quotes each path so spaces and shell characters stay literal', () => {
-        expect(hookCommand('/usr/bin/node', '/opt/my tools/codeshark-hook.js', '/work/$HOME "pets"')).toBe(
-            '"/usr/bin/node" "/opt/my tools/codeshark-hook.js" --project "/work/\\$HOME \\"pets\\""',
+        expect(hookCommand('/usr/bin/node', '/opt/my tools/codeshark-hook.js', 'claude', '/work/$HOME "pets"')).toBe(
+            '"/usr/bin/node" "/opt/my tools/codeshark-hook.js" --agent claude --project "/work/\\$HOME \\"pets\\""',
         )
     })
 })

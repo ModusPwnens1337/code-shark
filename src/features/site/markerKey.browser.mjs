@@ -37,8 +37,8 @@ const GROUPS = [
     {
         heading: 'Sea life',
         rows: [
-            [shark(40), 'Claude, swimming to what it reads and edits'],
-            [shark(24), 'A baby shark: a subagent Claude sent out'],
+            [shark(40), 'The agent (Claude, Copilot or Codex), swimming to what it reads and edits'],
+            [shark(24), 'A baby shark: a subagent the agent sent out'],
             [shell(SHELL_COLOR), 'A shell: files outside the mapped code'],
             [shell(DOCK_COLOR), 'A dock: an MCP server, like GitHub or Jira'],
             [(ctx) => drawActivityPill(ctx, '✓ 5', 23, 17, 1, TEST_PASSED), 'The latest Playwright test run'],

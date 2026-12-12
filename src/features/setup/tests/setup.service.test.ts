@@ -1,3 +1,4 @@
+import { AgentName } from '@/src/features/hook/hook.types'
 import { SetupRepository } from '@/src/features/setup/setup.repository'
 import { SetupService } from '@/src/features/setup/setup.service'
 
@@ -17,7 +18,7 @@ class MemoryRepository implements SetupRepository {
     }
 }
 
-const PATHS = { projectDir: '/work/petshop', nodePath: '/usr/bin/node', hookScript: '/opt/codeshark/dist/codeshark-hook.js', commandsDir: '/opt/codeshark/plugin/commands' }
+const PATHS = { projectDir: '/work/petshop', homeDir: '/home/dev', nodePath: '/usr/bin/node', hookScript: '/opt/codeshark/dist/codeshark-hook.js', commandsDir: '/opt/codeshark/plugin/commands' }
 
 const COMMANDS = {
     '/opt/codeshark/plugin/commands/shark-kickoff.md': 'kickoff',
@@ -32,7 +33,7 @@ describe('SetupService', () => {
         const repository = new MemoryRepository({ ...COMMANDS })
         const service = new SetupService(repository, PATHS)
 
-        const steps = await service.planInstall()
+        const steps = await service.planInstall([AgentName.Claude])
         await service.apply(steps)
 
         expect(steps.map((step) => step.summary)).toEqual([
@@ -48,15 +49,15 @@ describe('SetupService', () => {
     test('has nothing to do once installed', async () => {
         const repository = new MemoryRepository({ ...COMMANDS })
         const service = new SetupService(repository, PATHS)
-        await service.apply(await service.planInstall())
+        await service.apply(await service.planInstall([AgentName.Claude]))
 
-        expect(await service.planInstall()).toEqual([])
+        expect(await service.planInstall([AgentName.Claude])).toEqual([])
     })
 
     test('uninstalls the hook and only commands that are still ours', async () => {
         const repository = new MemoryRepository({ ...COMMANDS })
         const service = new SetupService(repository, PATHS)
-        await service.apply(await service.planInstall())
+        await service.apply(await service.planInstall([AgentName.Claude]))
         repository.files['/work/petshop/.claude/commands/shark-review.md'] = 'my own review'
 
         await service.apply(await service.planUninstall())
@@ -85,6 +86,41 @@ describe('SetupService', () => {
     test('refuses to touch settings that are not valid JSON', async () => {
         const service = new SetupService(new MemoryRepository({ [SETTINGS]: '{ broken' }), PATHS)
 
-        await expect(service.planInstall()).rejects.toThrow('.claude/settings.local.json is not valid JSON')
+        await expect(service.planInstall([AgentName.Claude])).rejects.toThrow('.claude/settings.local.json is not valid JSON')
+    })
+
+    describe('GitHub Copilot and Codex', () => {
+        const COPILOT = '/home/dev/.copilot/hooks/codeshark.json'
+        const CODEX = '/home/dev/.codex/hooks.json'
+
+        test('adds user-level hooks that find the project from where the agent runs', async () => {
+            const repository = new MemoryRepository({ [CODEX]: JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'notify-send done' }] }] } }) })
+            const service = new SetupService(repository, PATHS)
+
+            const steps = await service.planInstall([AgentName.Copilot, AgentName.Codex])
+            await service.apply(steps)
+
+            expect(steps.map((step) => step.summary)).toEqual([
+                'Add the Code Shark hook for GitHub Copilot in ~/.copilot/hooks/codeshark.json',
+                'Add the Code Shark hook on 6 Codex events in ~/.codex/hooks.json',
+            ])
+            const copilot = JSON.parse(repository.files[COPILOT])
+            expect(copilot.version).toBe(1)
+            expect(copilot.hooks.PreToolUse[0].bash).toBe('"/usr/bin/node" "/opt/codeshark/dist/codeshark-hook.js" --agent copilot')
+            const codex = JSON.parse(repository.files[CODEX])
+            expect(codex.hooks.Stop.map((group: { hooks: { command: string }[] }) => group.hooks[0].command)).toEqual(['notify-send done', expect.stringContaining('--agent codex')])
+            expect(codex.hooks.PreToolUse[0].matcher).toBe('*')
+        })
+
+        test('uninstall removes them and leaves other hooks', async () => {
+            const repository = new MemoryRepository({ [CODEX]: JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'notify-send done' }] }] } }) })
+            const service = new SetupService(repository, PATHS)
+            await service.apply(await service.planInstall([AgentName.Copilot, AgentName.Codex]))
+
+            await service.apply(await service.planUninstall())
+
+            expect(repository.files[COPILOT]).toBeUndefined()
+            expect(JSON.parse(repository.files[CODEX])).toEqual({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'notify-send done' }] }] } })
+        })
     })
 })

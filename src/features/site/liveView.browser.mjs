@@ -15,7 +15,7 @@ function clock(ts) {
 }
 
 function speaker(event) {
-    if (!event.agentId) return 'Claude'
+    if (!event.agentId) return event.agent ?? 'Claude'
     return `baby shark · ${event.agentType ?? 'subagent'}`
 }
 

@@ -15,6 +15,8 @@ import {
     ToolName,
 } from '@/src/features/sessions/sessions.types'
 
+const AGENT_LABELS: Record<string, string> = { claude: 'Claude', copilot: 'Copilot', codex: 'Codex' }
+
 const MAP_TOOLS: string[] = [ToolName.Read, ToolName.Write, ToolName.Edit, ToolName.MultiEdit]
 
 type EventBody = { kind: SharkEventKind; caption: string; targets: SharkTarget[] }
@@ -70,6 +72,7 @@ export function toSharkEvent(payload: HookPayload, id: string, baseDir: string, 
         sessionId: payload.session_id,
         agentId: payload.agent_id ?? null,
         agentType: payload.agent_type ?? null,
+        agent: AGENT_LABELS[payload.agent ?? ''] ?? 'Claude',
         tool: payload.tool_name ?? null,
         toolUseId: payload.tool_use_id ?? null,
         spawnedAgentId: spawnedAgent(payload),
