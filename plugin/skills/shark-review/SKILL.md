@@ -1,6 +1,6 @@
 ---
 name: shark-review
-description: Review built work while Code Shark drops a jellyfish on each finding. Use when the user runs /shark-review or asks for a Code Shark review.
+description: Review built work while Code Shark drops a jellyfish on each finding. Use only when the user runs /shark-review or asks for a Code Shark review by name.
 argument-hint: <slug> [which part or PR to review] [review comments to include, pasted]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: shark-kickoff
-description: Kick off a task or idea while Code Shark watches, ending with a plan and a treasure map of the files to change. Use when the user runs /shark-kickoff or asks to kick off work with Code Shark.
+description: Kick off a task while Code Shark watches, ending with a plan and a treasure map of the files to change. Use only when the user runs /shark-kickoff or asks for a Code Shark kickoff by name.
 argument-hint: <task ID from your tracker, or a description of the work>
 ---
 

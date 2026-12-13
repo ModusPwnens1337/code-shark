@@ -1,6 +1,6 @@
 ---
 name: shark-build
-description: Build a kicked-off plan while Code Shark ticks off its treasure map. Use when the user runs /shark-build or asks to build a Code Shark plan.
+description: Build a kicked-off plan while Code Shark ticks off its treasure map. Use only when the user runs /shark-build or asks for a Code Shark build by name.
 argument-hint: <slug> [which part of the plan to build]
 ---
 
