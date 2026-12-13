@@ -1,8 +1,6 @@
 import { siteStyles } from '@/src/features/site/siteStyles.utility'
 import { BROWSER_ASSET_SUFFIX, SitePath } from '@/src/features/site/site.types'
-
-const FAVICON =
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230d4466'/%3E%3Cpath d='M25 23 C23 14 17 7 10 5 C13 11 13 17 7 23 Z' fill='%238ea6ba'/%3E%3C/svg%3E"
+import { FAVICON, ICON_SVG } from '@/src/features/site/siteIcon.utility'
 
 const REPLAY_MARKUP = `<aside class="panel dives" aria-label="Recorded dives"><h2>Recorded dives</h2><ol id="dive-list"></ol></aside>
 <aside class="panel map" aria-label="Treasure map"><h2>Treasure map</h2><div id="map-body"></div><button id="map-hide" type="button">Hide map</button></aside>
@@ -45,7 +43,7 @@ export function sitePage(): string {
 <canvas id="ocean" aria-label="Ocean map of the codebase"></canvas>
 <header class="bar">
   <div class="brand">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 31 L27 25 C25 15 18 6 9 3 C13 10 13 18 6 25 L6 31 Z"/><path d="M0 26 Q8 23 16 26 T32 26 V32 H0 Z" class="wave"/></svg>
+    ${ICON_SVG}
     <span>Code Shark</span>
   </div>
   <input id="search" type="search" list="files" placeholder="Find a file  /" autocomplete="off" spellcheck="false">

@@ -8,3 +8,5 @@ node_modules/
 /extension/dist/
 /extension/plugin/
 *.vsix
+/extension/icon-preview.png
+/extension/header-preview.png

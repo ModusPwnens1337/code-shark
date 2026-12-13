@@ -4,6 +4,7 @@
   "description": "Watch your AI coding agent swim through your codebase, live. Works with Claude Code, GitHub Copilot and OpenAI Codex.",
   "version": "0.1.0",
   "publisher": "codeshark",
+  "icon": "icon.png",
   "private": true,
   "engines": {
     "vscode": "^1.95.0"

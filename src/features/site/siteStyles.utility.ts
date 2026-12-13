@@ -28,8 +28,8 @@ html, body {
   -webkit-backdrop-filter: blur(8px);
 }
 .brand { display: flex; align-items: center; gap: 8px; padding: 7px 12px; font-weight: 700; font-size: 15px; letter-spacing: 0.02em; white-space: nowrap; flex: none; }
-.brand svg { width: 22px; height: 22px; fill: #8ea6ba; }
-.brand svg .wave { fill: #3f93bb; }
+.brand svg { width: 24px; height: 24px; }
+body.embedded .brand { display: none; }
 #pin { position: relative; }
 #pin[data-tip]:hover::after { content: attr(data-tip); position: absolute; top: calc(100% + 10px); right: 0; width: max-content; max-width: 320px; padding: 7px 10px; border: 1px solid var(--glass-line); border-radius: 8px; background: rgba(3, 18, 32, 0.95); color: var(--ink); font-size: 12px; font-weight: 400; line-height: 1.4; text-align: left; white-space: pre-line; z-index: 20; pointer-events: none; }
 #search { flex: 0 1 380px; min-width: 0; padding: 8px 12px; color: var(--ink); font: inherit; outline: none; }

@@ -9,6 +9,7 @@ let server: SharkServer | null = null
 let panel: vscode.WebviewPanel | null = null
 let status: vscode.StatusBarItem | null = null
 let output: vscode.OutputChannel | null = null
+let iconPath: vscode.Uri | null = null
 
 function projectFolder(): vscode.WorkspaceFolder | null {
     return vscode.window.activeTextEditor ? (vscode.workspace.getWorkspaceFolder(vscode.window.activeTextEditor.document.uri) ?? null) : (vscode.workspace.workspaceFolders?.[0] ?? null)
@@ -39,6 +40,7 @@ async function showPanel(folder: vscode.WorkspaceFolder, port: number): Promise<
         retainContextWhenHidden: true,
         portMapping: [{ webviewPort: port, extensionHostPort: port }],
     })
+    if (iconPath) panel.iconPath = iconPath
     panel.webview.html = panelHtml(external.toString(true), randomBytes(16).toString('hex'))
     panel.webview.onDidReceiveMessage((message) => {
         const request = toOpenRequest(message)
@@ -82,6 +84,7 @@ function stop(): void {
 
 export function activate(context: vscode.ExtensionContext): void {
     const cliPath = join(context.extensionPath, 'dist', 'cli.js')
+    iconPath = vscode.Uri.file(join(context.extensionPath, 'icon.png'))
     output = vscode.window.createOutputChannel('Code Shark')
     server = new SharkServer(cliPath, (line) => output?.appendLine(line))
     status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100)

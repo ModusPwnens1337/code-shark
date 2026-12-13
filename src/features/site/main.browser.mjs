@@ -283,6 +283,7 @@ async function init() {
     setToggle('follow', state.follow)
     setToggle('fit', state.fit)
     bindInput({ canvas, camera, state, buttons, setToggle, focusNode, fitAll, leaveFit, followShark, zoomLimits, resize, escape, select })
+    document.body.classList.toggle('embedded', window.parent !== window)
     document.body.classList.add('ready')
     requestAnimationFrame(frame)
 }
