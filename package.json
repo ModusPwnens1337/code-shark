@@ -1,12 +1,12 @@
 {
-  "name": "codeshark",
+  "name": "code-shark-cli",
   "version": "0.1.0",
   "description": "Watch your AI coding agent swim through your codebase, live.",
   "license": "MIT",
   "author": "Dylan Riley",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ModusPwnens1337/code-shark.git"
+    "url": "git+https://github.com/ModusPwnens1337/code-shark.git"
   },
   "homepage": "https://github.com/ModusPwnens1337/code-shark#readme",
   "bugs": {
