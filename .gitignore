@@ -10,3 +10,5 @@ node_modules/
 *.vsix
 /extension/icon-preview.png
 /extension/header-preview.png
+/extension/THIRD_PARTY_NOTICES.md
+/extension/LICENSE

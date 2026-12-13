@@ -4,6 +4,8 @@ import * as vscode from 'vscode'
 import { OpenRequest, panelHtml, toOpenRequest } from '@/src/extension/extension.mapper'
 import { SharkServer } from '@/src/extension/sharkServer.service'
 import { installHook } from '@/src/utility/hookInstall.utility'
+import { freePort } from '@/src/extension/freePort.utility'
+import { DEFAULT_PORT } from '@/src/features/project/project.types'
 
 let server: SharkServer | null = null
 let panel: vscode.WebviewPanel | null = null
@@ -58,7 +60,9 @@ async function open(): Promise<void> {
         return
     }
     try {
-        const port = await server.start(folder.uri.fsPath)
+        const wanted = server.runningPort ?? (await freePort(DEFAULT_PORT))
+        const external = await vscode.env.asExternalUri(vscode.Uri.parse(`http://localhost:${wanted}/`))
+        const port = await server.start(folder.uri.fsPath, wanted, [external.authority.split(':')[0]])
         showStatus()
         await showPanel(folder, port)
     } catch (error) {

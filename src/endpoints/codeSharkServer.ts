@@ -2,10 +2,20 @@ import { IncomingMessage, Server, ServerResponse, createServer } from 'node:http
 import { handler } from '@/src/endpoints/codeSharkHandler'
 import { streamHandler } from '@/src/endpoints/codeSharkStreamHandler'
 import { STREAM_PATH } from '@/src/features/sessions/sessions.types'
+import { SAFE_HEADERS, allowedHostsFrom, isAllowedHost } from '@/src/endpoints/requestGuard.mapper'
 
 const PORT_ATTEMPTS = 20
 
+const EXTRA_HOSTS = allowedHostsFrom(process.env.CODE_SHARK_ALLOWED_HOSTS)
+
 async function serve(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    Object.entries(SAFE_HEADERS).forEach(([name, value]) => res.setHeader(name, value))
+    if (!isAllowedHost(req.headers.host, EXTRA_HOSTS)) {
+        process.stderr.write(`Refused a request for host ${req.headers.host ?? '(none)'}. Add it to CODE_SHARK_ALLOWED_HOSTS if you meant to open Code Shark there.\n`)
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' })
+        res.end('Code Shark only answers requests for localhost.')
+        return
+    }
     const url = new URL(req.url ?? '/', 'http://localhost')
     try {
         if (url.pathname === STREAM_PATH) {

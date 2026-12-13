@@ -1,4 +1,4 @@
-import { ZodType, ZodTypeDef } from 'zod'
+import { ZodType } from 'zod'
 import { TreasureMapsRepository } from '@/src/features/treasureMaps/treasureMaps.repository'
 import { ReviewFileSchema, TreasureMapFileSchema } from '@/src/features/treasureMaps/treasureMaps.schema'
 import { toReview, toTreasureMap } from '@/src/features/treasureMaps/treasureMap.mapper'
@@ -14,7 +14,7 @@ function parseJson(text: string): { ok: true; value: unknown } | { ok: false; de
     }
 }
 
-function parseFile<T>(text: string | null, schema: ZodType<T, ZodTypeDef, unknown>, noun: string, name: string): Parsed<T> {
+function parseFile<T>(text: string | null, schema: ZodType<T>, noun: string, name: string): Parsed<T> {
     if (text === null) return { ok: false, reason: 'missing', detail: `No ${noun} called ${name}` }
     const json = parseJson(text)
     if (!json.ok) return { ok: false, reason: 'invalid', detail: `The ${noun} is not valid JSON: ${json.detail}` }

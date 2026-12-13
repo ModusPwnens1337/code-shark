@@ -10,7 +10,7 @@ export const HookPayloadSchema = z
         prompt: z.string().optional(),
         tool_name: z.string().optional(),
         tool_use_id: z.string().optional(),
-        tool_input: z.record(z.unknown()).optional(),
+        tool_input: z.record(z.string(), z.unknown()).optional(),
         tool_response: z.unknown().optional(),
         agent_id: z.string().optional(),
         agent_type: z.string().optional(),

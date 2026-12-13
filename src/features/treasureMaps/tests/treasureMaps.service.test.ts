@@ -61,7 +61,7 @@ describe('TreasureMapsService', () => {
     test('explains a map that does not match the format', async () => {
         const result = await service({ wrong: { title: '', change: [{ why: 'no file' }] } }).getMap('wrong')
 
-        expect(result).toMatchObject({ ok: false, reason: 'invalid', detail: expect.stringMatching(/title: .*change\.0\.file: Required/) })
+        expect(result).toMatchObject({ ok: false, reason: 'invalid', detail: expect.stringMatching(/title: .*change\.0\.file: Invalid input/) })
     })
 })
 

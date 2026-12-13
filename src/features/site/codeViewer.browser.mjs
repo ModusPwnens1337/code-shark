@@ -3,6 +3,13 @@ import { highlightLines } from './codeHighlight.browser.mjs'
 const MAX_MARKED_LINES = 400
 const KIND_LABEL = { c: 'class', f: 'function', m: 'method', t: 'template', s: 'style' }
 const TONES = ['hl', 'hl-read', 'hl-edit', 'hl-look']
+const EDITOR_ORIGIN = /^vscode-webview:\/\//
+
+function editorOrigin() {
+    if (window.parent === window) return null
+    const parent = window.location.ancestorOrigins?.[0] ?? ''
+    return EDITOR_ORIGIN.test(parent) ? parent : null
+}
 
 export class CodeViewer {
     constructor({ onOpen, isOpen, onSymbol }) {
@@ -22,13 +29,14 @@ export class CodeViewer {
         this.followButton.addEventListener('click', () => this.setFollowing(!this.following))
         this.range = null
         this.editorButton = document.getElementById('code-editor')
-        this.editorButton.hidden = window.parent === window
+        this.editorOrigin = editorOrigin()
+        this.editorButton.hidden = !this.editorOrigin
         this.editorButton.addEventListener('click', () => this.openInEditor())
     }
 
     openInEditor() {
-        if (!this.renderedPath) return
-        window.parent.postMessage({ type: 'codeshark:open', path: this.renderedPath, line: this.range?.line ?? null, endLine: this.range?.endLine ?? null }, '*')
+        if (!this.renderedPath || !this.editorOrigin) return
+        window.parent.postMessage({ type: 'codeshark:open', path: this.renderedPath, line: this.range?.line ?? null, endLine: this.range?.endLine ?? null }, this.editorOrigin)
     }
 
     setFollowing(on) {

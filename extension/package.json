@@ -5,6 +5,16 @@
   "version": "0.1.0",
   "publisher": "codeshark",
   "icon": "icon.png",
+  "license": "MIT",
+  "author": "Dylan Riley",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ModusPwnens1337/code-shark.git"
+  },
+  "homepage": "https://github.com/ModusPwnens1337/code-shark#readme",
+  "bugs": {
+    "url": "https://github.com/ModusPwnens1337/code-shark/issues"
+  },
   "private": true,
   "engines": {
     "vscode": "^1.95.0"

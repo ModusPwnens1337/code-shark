@@ -17,11 +17,12 @@ export class SharkServer {
         return this.child && this.child.exitCode === null ? this.port : null
     }
 
-    start(projectDir: string): Promise<number> {
+    start(projectDir: string, wantedPort: number, allowedHosts: string[]): Promise<number> {
         if (this.runningPort) return Promise.resolve(this.runningPort)
         return new Promise((done, fail) => {
             let output = ''
-            const child = spawn(process.execPath, [this.cliPath, 'start'], { cwd: projectDir, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', INIT_CWD: projectDir } })
+            const env = { ...process.env, ELECTRON_RUN_AS_NODE: '1', INIT_CWD: projectDir, CODE_SHARK_ALLOWED_HOSTS: allowedHosts.join(',') }
+            const child = spawn(process.execPath, [this.cliPath, 'start', '--port', String(wantedPort)], { cwd: projectDir, env })
             this.child = child
             const timer = setTimeout(() => fail(new Error('Code Shark did not start within a minute. See the Code Shark output.')), START_TIMEOUT_MS)
             const onData = (chunk: Buffer) => {

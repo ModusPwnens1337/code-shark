@@ -3,18 +3,37 @@
   "version": "0.1.0",
   "private": true,
   "description": "Watch your AI coding agent swim through your codebase, live.",
+  "license": "MIT",
+  "author": "Dylan Riley",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ModusPwnens1337/code-shark.git"
+  },
+  "homepage": "https://github.com/ModusPwnens1337/code-shark#readme",
+  "bugs": {
+    "url": "https://github.com/ModusPwnens1337/code-shark/issues"
+  },
+  "keywords": [
+    "claude",
+    "copilot",
+    "codex",
+    "ai",
+    "agent",
+    "visualization",
+    "vscode"
+  ],
   "scripts": {
     "start": "tsx src/endpoints/codeSharkServer.script.ts",
     "cli": "tsx src/endpoints/cli.script.ts",
     "index": "tsx src/features/oceanMap/scripts/buildIndex.script.ts",
     "bundle": "node tools/build.mjs",
-    "prepack": "npm run bundle",
     "lint": "eslint . --ext .ts",
     "build": "tsc --noEmit",
     "test": "jest",
     "format": "prettier --write \"src/**/*.{ts,mjs}\"",
     "validate": "npm run lint && npm run build && npm run test",
-    "package:extension": "npm run bundle && cd extension && vsce package --no-dependencies --allow-missing-repository --skip-license"
+    "package:extension": "npm run bundle && cd extension && vsce package --no-dependencies",
+    "prepare": "npm run bundle"
   },
   "devDependencies": {
     "@highlightjs/cdn-assets": "11.9.0",
@@ -37,14 +56,16 @@
     "ts-jest": "29.1.2",
     "tsx": "4.22.4",
     "typescript": "5.4.4",
-    "zod": "3.23.3"
+    "zod": "4.6.7"
   },
   "bin": {
     "codeshark": "dist/cli.js"
   },
   "files": [
     "dist",
-    "plugin/skills"
+    "plugin/skills",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=20"

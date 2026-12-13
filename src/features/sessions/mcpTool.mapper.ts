@@ -8,7 +8,7 @@ export type McpTool = {
 
 const DETAIL_KEYS = ['name', 'query', 'task_id', 'url', 'element', 'model_operators'] as const
 
-const McpInputSchema = z.record(z.unknown())
+const McpInputSchema = z.record(z.string(), z.unknown())
 
 function titleCase(text: string): string {
     return text.replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
