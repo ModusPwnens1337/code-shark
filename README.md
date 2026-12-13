@@ -15,7 +15,7 @@ Works with **Claude Code**, **GitHub Copilot** (CLI and VS Code agent mode) and 
 **Any editor or terminal:**
 
 ```
-npm install -g code-shark-cli
+npm install -g @dmriley11/codeshark
 codeshark init
 codeshark start
 ```
