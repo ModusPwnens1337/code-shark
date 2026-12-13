@@ -1,7 +1,6 @@
 {
   "name": "codeshark",
   "version": "0.1.0",
-  "private": true,
   "description": "Watch your AI coding agent swim through your codebase, live.",
   "license": "MIT",
   "author": "Dylan Riley",
