@@ -10,7 +10,7 @@ Works with **Claude Code**, **GitHub Copilot** (CLI and VS Code agent mode) and 
 
 ## Install
 
-**VS Code (and Cursor, Windsurf):** install the Code Shark extension, then run **Code Shark: Set Up** and **Code Shark: Open** from the Command Palette.
+**VS Code (and Cursor, Windsurf):** install [Code Shark from the Marketplace](https://marketplace.visualstudio.com/items?itemName=dylanriley.code-shark) (or search "Code Shark" in Extensions), then run **Code Shark: Set Up** and **Code Shark: Open** from the Command Palette.
 
 **Any editor or terminal:**
 
