@@ -74,10 +74,10 @@ export const DOCK_COLOR = '#8fd3c7'
 const MCP_PREFIX = 'mcp:'
 const OUTSIDE_SANDBOX = 'outside the project'
 const OUTSIDE_SHORES = [
-    [/^\/tmp\//, 'scratchpad'],
-    [/^\/(home|Users)\/[^/]+\/\.claude\//, "Claude's notes"],
-    [/^\/(home|Users)\/[^/]+\/\.copilot\//, "Copilot's notes"],
-    [/^\/(home|Users)\/[^/]+\/\.codex\//, "Codex's notes"],
+    [/^\/tmp\/|^[A-Za-z]:\/.*\/Temp\//i, 'scratchpad'],
+    [/^(?:[A-Za-z]:)?\/(home|Users)\/[^/]+\/\.claude\//i, "Claude's notes"],
+    [/^(?:[A-Za-z]:)?\/(home|Users)\/[^/]+\/\.copilot\//i, "Copilot's notes"],
+    [/^(?:[A-Za-z]:)?\/(home|Users)\/[^/]+\/\.codex\//i, "Codex's notes"],
 ]
 
 function outsideShore(path) {
@@ -86,7 +86,7 @@ function outsideShore(path) {
 
 export function shoreName(path) {
     if (path.startsWith(MCP_PREFIX)) return path.slice(MCP_PREFIX.length).split('/')[0]
-    if (path.startsWith('/')) return outsideShore(path)
+    if (path.startsWith('/') || /^[A-Za-z]:\//.test(path)) return outsideShore(path)
     const [first, second, ...rest] = path.split('/')
     if (first === '.claude' && second && rest.length) return second
     return first

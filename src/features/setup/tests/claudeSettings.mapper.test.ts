@@ -1,14 +1,24 @@
 import { hasCodeSharkHooks, hookCommand, withCodeSharkHooks, withoutCodeSharkHooks } from '@/src/features/setup/claudeSettings.mapper'
 import { ClaudeSettings } from '@/src/features/setup/setup.types'
 
-const COMMAND = hookCommand('/usr/bin/node', '/opt/codeshark/dist/codeshark-hook.js', 'claude', '/work/petshop')
+const COMMAND = hookCommand({ nodePath: 'node', hookScript: '/opt/codeshark/dist/codeshark-hook.js', agent: 'claude', projectDir: '/work/petshop' })
 
 const OTHER_HOOK = { type: 'command', command: 'npm run lint' }
 
 describe('hookCommand', () => {
-    test('quotes each path so spaces and shell characters stay literal', () => {
-        expect(hookCommand('/usr/bin/node', '/opt/my tools/codeshark-hook.js', 'claude', '/work/$HOME "pets"')).toBe(
-            '"/usr/bin/node" "/opt/my tools/codeshark-hook.js" --agent claude --project "/work/\\$HOME \\"pets\\""',
+    test('quotes the project so spaces and shell characters stay literal, but lets $HOME in the hook path expand', () => {
+        expect(hookCommand({ nodePath: 'node', hookScript: '$HOME/.codeshark/codeshark-hook.js', agent: 'claude', projectDir: '/work/$x "pets"' })).toBe(
+            'node "$HOME/.codeshark/codeshark-hook.js" --agent claude --project "/work/\\$x \\"pets\\""',
+        )
+    })
+
+    test('quotes a node path that is not a bare command', () => {
+        expect(hookCommand({ nodePath: '/opt/node 24/bin/node', hookScript: '/h.js', agent: 'codex' })).toBe('"/opt/node 24/bin/node" "/h.js" --agent codex')
+    })
+
+    test('on Windows uses forward slashes and no backslash escapes, which cmd, PowerShell and bash all accept', () => {
+        expect(hookCommand({ nodePath: 'node', hookScript: 'C:/Users/dev/.codeshark/codeshark-hook.js', agent: 'claude', projectDir: 'C:\\work\\pet shop', windows: true })).toBe(
+            'node "C:/Users/dev/.codeshark/codeshark-hook.js" --agent claude --project "C:/work/pet shop"',
         )
     })
 })

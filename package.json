@@ -33,7 +33,8 @@
     "validate": "npm run lint && npm run build && npm run test",
     "package:extension": "npm run bundle && cd extension && vsce package --no-dependencies",
     "prepare": "npm run bundle",
-    "record:demo": "node tools/recordDemo.cjs"
+    "record:demo": "node tools/recordDemo.cjs",
+    "test:smoke": "node tools/smokeTest.cjs"
   },
   "devDependencies": {
     "@highlightjs/cdn-assets": "11.9.0",

@@ -125,6 +125,7 @@ describe('SetupService', () => {
             const codex = JSON.parse(repository.files[CODEX])
             expect(codex.hooks.Stop.map((group: { hooks: { command: string }[] }) => group.hooks[0].command)).toEqual(['notify-send done', expect.stringContaining('--agent codex')])
             expect(codex.hooks.PreToolUse[0].matcher).toBe('*')
+            expect(codex.hooks.PreToolUse[0].hooks[0].commandWindows).toBe('node "%USERPROFILE%/.codeshark/codeshark-hook.js" --agent codex')
         })
 
         test('uninstall removes them and leaves other hooks', async () => {

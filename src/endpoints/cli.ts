@@ -10,7 +10,8 @@ import { runHook } from '@/src/features/hook/hook.service'
 import { SetupDataSource } from '@/src/features/setup/setup.dataSource'
 import { SetupService } from '@/src/features/setup/setup.service'
 import { SetupStep } from '@/src/features/setup/setup.types'
-import { HOOK_COMMAND_PATH, installHook } from '@/src/utility/hookInstall.utility'
+import { HOOK_COMMAND_PATH, HOOK_FILE, installHook } from '@/src/utility/hookInstall.utility'
+import { toPosixPath } from '@/src/utility/posixPath.utility'
 import { defaultFolders, folderLines, toRoots, toggleFolders } from '@/src/features/setup/folderChoice.mapper'
 import { CONFIG_FILE, WHOLE_PROJECT } from '@/src/features/project/project.types'
 import { agentLines, defaultAgents, parseAgents, toggleAgents } from '@/src/features/setup/agentChoice.mapper'
@@ -108,11 +109,15 @@ async function start(args: string[]): Promise<void> {
     say(`Code Shark is swimming at http://localhost:${port}`)
 }
 
+function hookPath(): string {
+    return process.platform === 'win32' ? `${toPosixPath(homedir())}/.codeshark/${HOOK_FILE}` : HOOK_COMMAND_PATH
+}
+
 function setupService(): SetupService {
     const root = packageRoot()
     installHook(root)
     const { baseDir } = codeSharkEnvironment()
-    return new SetupService(new SetupDataSource(), { projectDir: baseDir, homeDir: homedir(), nodePath: 'node', hookScript: HOOK_COMMAND_PATH, skillsDir: join(root, 'plugin', 'skills') })
+    return new SetupService(new SetupDataSource(), { projectDir: baseDir, homeDir: homedir(), nodePath: 'node', hookScript: hookPath(), skillsDir: join(root, 'plugin', 'skills'), windows: process.platform === 'win32' })
 }
 
 async function applyWithConsent(steps: SetupStep[], args: string[], done: string): Promise<boolean> {

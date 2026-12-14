@@ -1,3 +1,4 @@
+import { toPosixPath } from '@/src/utility/posixPath.utility'
 import { ClaudeSettings, HOOK_SCRIPT, HookEvents, HookGroup, LEGACY_HOOK_SCRIPT, CLAUDE_EVENTS } from '@/src/features/setup/setup.types'
 
 function isOurs(command: string | undefined): boolean {
@@ -8,17 +9,26 @@ function quote(path: string): string {
     return `"${path.replace(/(["\\$`])/g, '\\$1')}"`
 }
 
-export function hookCommand(nodePath: string, hookScript: string, agent: string, projectDir?: string): string {
-    const project = projectDir ? ` --project ${quote(projectDir)}` : ''
-    return `${quote(nodePath)} "${hookScript.replace(/(["\\`])/g, '\\$1')}" --agent ${agent}${project}`
+function program(nodePath: string): string {
+    return /^[\w.-]+$/.test(nodePath) ? nodePath : quote(nodePath)
 }
+
+export type HookCommandParts = { nodePath: string; hookScript: string; agent: string; projectDir?: string; windows?: boolean }
+
+export function hookCommand({ nodePath, hookScript, agent, projectDir, windows = false }: HookCommandParts): string {
+    const projectArg = windows ? `"${toPosixPath(projectDir ?? '')}"` : quote(projectDir ?? '')
+    const project = projectDir ? ` --project ${projectArg}` : ''
+    return `${program(nodePath)} "${hookScript.replace(/(["\\`])/g, '\\$1')}" --agent ${agent}${project}`
+}
+
+export const CODEX_WINDOWS_COMMAND = 'node "%USERPROFILE%/.codeshark/codeshark-hook.js" --agent codex'
 
 function withoutOurs(groups: HookGroup[]): HookGroup[] {
     return groups.map((group) => ({ ...group, hooks: group.hooks.filter((hook) => !isOurs(hook.command)) })).filter((group) => group.hooks.length)
 }
 
-function eventGroup(event: string, command: string, events: HookEvents): HookGroup {
-    const hooks = [{ type: 'command', command }]
+function eventGroup(event: string, command: string, events: HookEvents, extra: Record<string, string>): HookGroup {
+    const hooks = [{ type: 'command', command, ...extra }]
     return events.tool.includes(event) ? { matcher: '*', hooks } : { hooks }
 }
 
@@ -29,10 +39,10 @@ export function withoutCodeSharkHooks(settings: ClaudeSettings): ClaudeSettings 
     return Object.keys(hooks).length ? { ...rest, hooks } : rest
 }
 
-export function withCodeSharkHooks(settings: ClaudeSettings, command: string, events: HookEvents = CLAUDE_EVENTS): ClaudeSettings {
+export function withCodeSharkHooks(settings: ClaudeSettings, command: string, events: HookEvents = CLAUDE_EVENTS, extra: Record<string, string> = {}): ClaudeSettings {
     const cleaned = withoutCodeSharkHooks(settings).hooks ?? {}
     const hooks = { ...cleaned }
-    for (const event of [...events.session, ...events.tool]) hooks[event] = [...(hooks[event] ?? []), eventGroup(event, command, events)]
+    for (const event of [...events.session, ...events.tool]) hooks[event] = [...(hooks[event] ?? []), eventGroup(event, command, events, extra)]
     return { ...settings, hooks }
 }
 

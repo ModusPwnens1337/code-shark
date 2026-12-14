@@ -1,5 +1,5 @@
 import { join, relative } from 'node:path'
-import { copilotHooksFile, hasCodeSharkHooks, hookCommand, withCodeSharkHooks, withoutCodeSharkHooks } from '@/src/features/setup/claudeSettings.mapper'
+import { CODEX_WINDOWS_COMMAND, copilotHooksFile, hasCodeSharkHooks, hookCommand, withCodeSharkHooks, withoutCodeSharkHooks } from '@/src/features/setup/claudeSettings.mapper'
 import { SetupRepository } from '@/src/features/setup/setup.repository'
 import { CLAUDE_EVENTS, CODEX_EVENTS, COPILOT_EVENTS, COPILOT_HOOKS_FILE, ClaudeSettings, HOOK_SCRIPT, HookEvents, OLD_COMMAND_FILES, SKILL_MARKER, SKILL_NAMES, SetupStep } from '@/src/features/setup/setup.types'
 import { CONFIG_FILE, WHOLE_PROJECT } from '@/src/features/project/project.types'
@@ -11,7 +11,10 @@ export type SetupPaths = {
     nodePath: string
     hookScript: string
     skillsDir: string
+    windows?: boolean
 }
+
+type SettingsHook = { command: string; events: HookEvents; label: string; extra?: Record<string, string> }
 
 function toJson(settings: ClaudeSettings): string {
     return `${JSON.stringify(settings, null, 2)}\n`
@@ -54,7 +57,7 @@ export class SetupService {
     }
 
     private command(agent: AgentName, projectDir?: string): string {
-        return hookCommand(this.paths.nodePath, this.paths.hookScript, agent, projectDir)
+        return hookCommand({ nodePath: this.paths.nodePath, hookScript: this.paths.hookScript, agent, projectDir, windows: this.paths.windows })
     }
 
     async planConfig(roots: string[]): Promise<SetupStep[]> {
@@ -79,7 +82,7 @@ export class SetupService {
         const steps: SetupStep[] = []
         if (agents.includes(AgentName.Claude)) steps.push(...(await this.planClaude()), ...(await this.planSkills(this.claudeSkillsDir, 'Claude Code')))
         if (agents.includes(AgentName.Copilot)) steps.push(...(await this.planCopilot()))
-        if (agents.includes(AgentName.Codex)) steps.push(await this.planSettings(this.codexHooksPath, this.command(AgentName.Codex), CODEX_EVENTS, 'Codex'))
+        if (agents.includes(AgentName.Codex)) steps.push(await this.planSettings(this.codexHooksPath, { command: this.command(AgentName.Codex), events: CODEX_EVENTS, label: 'Codex', extra: { commandWindows: CODEX_WINDOWS_COMMAND } }))
         if (agents.includes(AgentName.Copilot) || agents.includes(AgentName.Codex)) steps.push(...(await this.planSkills(this.sharedSkillsDir, 'Copilot and Codex')))
         return changed(steps)
     }
@@ -99,26 +102,26 @@ export class SetupService {
         }
     }
 
-    private async planSettings(path: string, command: string, events: HookEvents, agentLabel: string): Promise<SetupStep> {
+    private async planSettings(path: string, { command, events, label, extra = {} }: SettingsHook): Promise<SetupStep> {
         const before = await this.repository.readText(path)
         const current = parseSettings(before, this.label(path))
-        const after = toJson(withCodeSharkHooks(current, command, events))
+        const after = toJson(withCodeSharkHooks(current, command, events, extra))
         const verb = hasCodeSharkHooks(current) ? 'Update' : 'Add'
         const count = events.tool.length + events.session.length
-        return { path, before, after, summary: `${verb} the Code Shark hook on ${count} ${agentLabel} events in ${this.label(path)}` }
+        return { path, before, after, summary: `${verb} the Code Shark hook on ${count} ${label} events in ${this.label(path)}` }
     }
 
     private async planClaude(): Promise<SetupStep[]> {
-        return [await this.planSettings(this.claudeSettingsPath, this.command(AgentName.Claude, this.paths.projectDir), CLAUDE_EVENTS, 'Claude Code'), ...(await this.unplanOldCommands())]
+        return [await this.planSettings(this.claudeSettingsPath, { command: this.command(AgentName.Claude, this.paths.projectDir), events: CLAUDE_EVENTS, label: 'Claude Code' }), ...(await this.unplanOldCommands())]
     }
 
-    private async planSkills(dir: string, agentLabel: string): Promise<SetupStep[]> {
+    private async planSkills(dir: string, label: string): Promise<SetupStep[]> {
         const steps: SetupStep[] = []
         for (const name of SKILL_NAMES) {
             const source = await this.repository.readText(join(this.paths.skillsDir, name, 'SKILL.md'))
             const target = join(dir, name, 'SKILL.md')
             const before = await this.repository.readText(target)
-            if (source !== null) steps.push({ path: target, before, after: source, summary: `Add the shark-kickoff, shark-build and shark-review skills for ${agentLabel} in ${this.label(dir)}` })
+            if (source !== null) steps.push({ path: target, before, after: source, summary: `Add the shark-kickoff, shark-build and shark-review skills for ${label} in ${this.label(dir)}` })
         }
         return steps
     }

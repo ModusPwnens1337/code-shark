@@ -1,11 +1,12 @@
 import { isAbsolute, normalize, relative } from 'node:path'
 import { ReviewFile, TreasureMapFile } from '@/src/features/treasureMaps/treasureMaps.schema'
 import { Review, TreasureMap } from '@/src/features/treasureMaps/treasureMaps.types'
+import { toPosixPath } from '@/src/utility/posixPath.utility'
 
 export function toSandboxPath(file: string, baseDir: string): string {
     const clean = normalize(file.trim())
     const fromBase = isAbsolute(clean) ? relative(baseDir, clean) : clean
-    return fromBase.replace(/^\.\//, '').replace(/\/$/, '')
+    return toPosixPath(fromBase).replace(/^\.\//, '').replace(/\/$/, '')
 }
 
 export function toTreasureMap(name: string, file: TreasureMapFile, baseDir: string): TreasureMap {

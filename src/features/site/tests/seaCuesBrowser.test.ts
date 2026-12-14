@@ -146,6 +146,9 @@ describe('shoreName', () => {
         ['/home/vscode/.claude/projects/session.jsonl', "Claude's notes"],
         ['/etc/hosts', 'outside the project'],
         ['/Users/dev/.codex/sessions/a.jsonl', "Codex's notes"],
+        ['C:/Users/dev/.claude/projects/a.jsonl', "Claude's notes"],
+        ['C:/Users/dev/AppData/Local/Temp/x.md', 'scratchpad'],
+        ['D:/other/project/a.ts', 'outside the project'],
         ['mcp:Linear/get task', 'Linear'],
     ])('puts %s on the %s shell', (path, name) => {
         expect(shoreName(path)).toBe(name)
