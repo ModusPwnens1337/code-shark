@@ -8,7 +8,7 @@ const CLI = path.join(ROOT, 'dist', 'cli.js')
 const WINDOWS = process.platform === 'win32'
 const PORT = 7899
 
-const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'codeshark-smoke-'))
+const temp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'codeshark-smoke-')))
 const home = path.join(temp, 'home')
 const project = path.join(temp, 'pet shop')
 const env = {
@@ -32,7 +32,7 @@ function readJson(file) {
 
 function runHook(shell, command, payload) {
     const input = JSON.stringify(payload)
-    if (shell === 'cmd') return execFileSync('cmd.exe', ['/D', '/S', '/C', command], { input, env, cwd: project })
+    if (shell === 'cmd') return execFileSync('cmd.exe', ['/D', '/S', '/C', `"${command}"`], { input, env, cwd: project, windowsVerbatimArguments: true })
     if (shell === 'powershell') return execFileSync('powershell', ['-NoProfile', '-Command', command], { input, env, cwd: project })
     return execSync(command, { input, env, cwd: project, shell: shell === 'bash' ? 'bash' : '/bin/sh' })
 }
