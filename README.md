@@ -5,6 +5,7 @@ Watch your AI coding agent swim through your codebase, live.
 Folders are waters, files are reefs, and classes and functions are corals. A shark swims to every file the agent reads, searches or edits. Subagents are baby sharks, and MCP calls land on docks along the shore.
 
 Works with **Claude Code**, **GitHub Copilot** (CLI and VS Code agent mode) and **OpenAI Codex** (CLI and IDE extension).
+Runs on macOS, Linux and Windows.
 
 ![Claude kicking off a task while Code Shark follows it, ending with a treasure map](docs/demo.gif)
 
