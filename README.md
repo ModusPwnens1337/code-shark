@@ -11,7 +11,7 @@ Runs on macOS, Linux and Windows.
 
 ## Install
 
-**VS Code (and Cursor, Windsurf):** install [Code Shark from the Marketplace](https://marketplace.visualstudio.com/items?itemName=dylanriley.code-shark) (or search "Code Shark" in Extensions), then run **Code Shark: Set Up** and **Code Shark: Open** from the Command Palette.
+**VS Code (and Cursor, Windsurf):** install [Code Shark from the Marketplace](https://marketplace.visualstudio.com/items?itemName=dylanriley.code-shark) (or search "Code Shark" in Extensions), then run **Code Shark: Set Up** and **Code Shark: Open** from the Command Palette (Cmd+Shift+P, or Ctrl+Shift+P on Windows and Linux).
 
 **Any editor or terminal:**
 

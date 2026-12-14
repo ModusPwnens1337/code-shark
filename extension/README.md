@@ -8,7 +8,7 @@ Runs on macOS, Linux and Windows.
 ## Get started
 
 1. Open your project folder.
-2. Run **Code Shark: Set Up** from the Command Palette. Choose the folders to map and the agents to watch.
+2. Run **Code Shark: Set Up** from the Command Palette (Cmd+Shift+P, or Ctrl+Shift+P on Windows and Linux). Choose the folders to map and the agents to watch.
 3. Run **Code Shark: Open**, or click **Code Shark** in the status bar.
 4. Start an agent session in the project. The shark follows it.
 
