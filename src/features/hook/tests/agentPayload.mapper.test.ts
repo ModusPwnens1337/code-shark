@@ -38,6 +38,11 @@ describe('detectAgent', () => {
     ])('tells %s payloads apart', (name, agent) => {
         expect(new Set(recording(name).map(detectAgent))).toEqual(new Set([agent]))
     })
+
+    test('keeps Claude payloads that carry a model', () => {
+        const withModel = recording('claude').map((payload) => ({ ...payload, model: 'claude-opus-5-5', context_window: { context_window_size: 1000000 } }))
+        expect(new Set(withModel.map(detectAgent))).toEqual(new Set([AgentName.Claude]))
+    })
 })
 
 describe('Copilot recordings', () => {

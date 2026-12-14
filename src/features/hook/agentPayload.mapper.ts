@@ -4,6 +4,7 @@ import { AgentName, JsonObject, ReadFile, text } from '@/src/features/hook/hook.
 
 export function detectAgent(payload: JsonObject): AgentName {
     const transcript = text(payload.transcript_path) ?? ''
+    if (/[\\/]\.claude[\\/]projects[\\/]/.test(transcript)) return AgentName.Claude
     if ('turn_id' in payload || 'model' in payload || /[\\/]\.codex[\\/]/.test(transcript)) return AgentName.Codex
     if ('timestamp' in payload || /[\\/]\.copilot[\\/]/.test(transcript)) return AgentName.Copilot
     return AgentName.Claude
