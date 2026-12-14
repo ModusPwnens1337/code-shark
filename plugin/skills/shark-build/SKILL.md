@@ -34,5 +34,5 @@ Code Shark (usually http://localhost:7777) draws every tool call you make. Readi
 ## 4. Finish
 
 - Tell the user what is done, which map files are still unticked and why, and anything unplanned.
-- Do not review your own work here. Tell the user to run the shark-review skill with the slug in a new session when they are ready.
+- Do not review your own work here. Tell the user to run the shark-review skill with the slug when they are ready.
 - Do not commit unless the user asks.
