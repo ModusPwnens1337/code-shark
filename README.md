@@ -93,14 +93,6 @@ npm run package:extension
 
 `validate` runs lint, type checks and tests. `bundle` builds the CLI into `dist/`. `package:extension` builds the VS Code extension into `extension/`.
 
-### Recording the demo GIF
-
-1. Record a session in a demo project: clone this repo somewhere, run `codeshark init` there, and run `/shark-kickoff Add a light theme toggle to the ocean page` with Claude Code.
-2. Serve it: `codeshark start --port 7800` in the demo project.
-3. Here, once: `npx playwright install chromium`. Then `npm run record:demo`.
-
-It replays the newest dive at 16x, zooms out at the end, and writes `docs/demo.gif`. `GIF_WIDTH`, `GIF_FPS` and `GIF_COLORS` tune the size.
-
 ## License
 
 MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
