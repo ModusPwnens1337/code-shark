@@ -31,6 +31,7 @@ await cp(dist, join(extension, 'dist'), { recursive: true })
 await cp(join(root, 'plugin/skills'), join(extension, 'plugin/skills'), { recursive: true })
 await copyFile(join(root, 'THIRD_PARTY_NOTICES.md'), join(extension, 'THIRD_PARTY_NOTICES.md'))
 await copyFile(join(root, 'LICENSE'), join(extension, 'LICENSE'))
+await copyFile(join(root, 'CHANGELOG.md'), join(extension, 'CHANGELOG.md'))
 await build({ ...shared, entryPoints: [join(root, 'src/extension/extension.ts')], outfile: join(extension, 'dist/extension.js'), external: ['vscode'] })
 
 process.stdout.write(`Built ${dist} and ${extension}\n`)
