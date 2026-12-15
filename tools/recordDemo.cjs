@@ -6,13 +6,9 @@ const URL = process.argv[2] ?? 'http://localhost:7800/'
 const OUT = process.argv[3] ?? 'docs/demo.gif'
 const WIDTH = Number(process.env.GIF_WIDTH ?? 720)
 const HEIGHT = Math.round(WIDTH * 0.6)
-const CAPTURE_MS = Number(process.env.CAPTURE_MS ?? 40)
+const FPS = Number(process.env.GIF_FPS ?? 12)
 const MAX_SECONDS = Number(process.env.MAX_SECONDS ?? 90)
 const HOLD_END_MS = 3000
-
-function wait(ms) {
-    return new Promise((done) => setTimeout(done, ms))
-}
 
 async function finished(page) {
     return page.evaluate(() => {
@@ -24,31 +20,36 @@ async function finished(page) {
 
 ;(async () => {
     const browser = await chromium.launch()
-    const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT } })
+    const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: Number(process.env.GIF_SCALE ?? 0.8) })
+    await page.clock.install()
     await page.goto(URL)
     await page.waitForFunction(() => document.body.classList.contains('ready'))
+    if (await page.isVisible('#map-hide')) await page.click('#map-hide')
     await page.click('#dives-toggle')
     await page.waitForSelector('#dive-list button')
     await page.click('#dive-list button')
     await page.click('[data-speed="16"]')
     await page.waitForTimeout(300)
     if ((await page.getAttribute('#dives-toggle', 'aria-pressed')) === 'true') await page.click('#dives-toggle')
+    await page.clock.pauseAt(new Date(Date.now() + 1000))
+    const step = 1000 / FPS
     const frames = []
     const times = []
-    const started = Date.now()
+    let now = 0
     let doneAt = null
-    while (Date.now() - started < MAX_SECONDS * 1000) {
+    while (now < MAX_SECONDS * 1000) {
+        await page.clock.runFor(step)
+        now += step
         frames.push(await page.screenshot({ type: 'png' }))
-        times.push(Date.now())
+        times.push(now)
         if (!doneAt && (await finished(page))) {
-            doneAt = Date.now()
+            doneAt = now
             await page.click('#fit')
         }
-        if (doneAt && Date.now() - doneAt > HOLD_END_MS) break
-        await wait(CAPTURE_MS)
+        if (doneAt && now - doneAt > HOLD_END_MS) break
     }
     await browser.close()
-    const result = encodeGif(frames, times, { colors: Number(process.env.GIF_COLORS ?? 64), fps: Number(process.env.GIF_FPS ?? 8) })
+    const result = encodeGif(frames, times, { colors: Number(process.env.GIF_COLORS ?? 64), fps: FPS })
     fs.writeFileSync(OUT, result.bytes)
     console.log(`captured ${frames.length}, wrote ${result.frames} frames, ${result.seconds.toFixed(1)}s, ${(fs.statSync(OUT).size / 1e6).toFixed(1)} MB`)
 })()
