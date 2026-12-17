@@ -169,6 +169,8 @@ describe('toSharkEvent', () => {
         [{ hook_event_name: HookEventName.PostToolUse, tool_name: 'mcp__claude_ai_Linear__linear_get_task', tool_input: {} }, 'Linear: get task done'],
         [{ tool_name: 'Glob', tool_input: { pattern: '**/*.vue', path: `${BASE}/web/ui` } }, 'Looking for **/*.vue in web/ui'],
         [{ hook_event_name: HookEventName.UserPromptSubmit, prompt: 'Kick off the   Pet Profile' }, 'New task: Kick off the Pet Profile'],
+        [{ hook_event_name: HookEventName.UserPromptSubmit, prompt: '<ide_opened_file>The user opened the file /a/.gitignore in the IDE.</ide_opened_file> Fix the pin' }, 'New task: Fix the pin'],
+        [{ hook_event_name: HookEventName.UserPromptSubmit, prompt: '<ide_selection>const a = 1</ide_selection>' }, 'New task'],
         [{ hook_event_name: HookEventName.Stop }, 'Done. Circling until the next task'],
     ])('captions %o', (overrides, caption) => {
         expect(toSharkEvent(payload(overrides as Partial<HookPayload>), 'id', BASE).caption).toBe(caption)

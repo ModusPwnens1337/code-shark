@@ -74,6 +74,9 @@ export function toolEndCaption(payload: HookPayload, targets: SharkTarget[]): st
     return `Finished ${tool || 'a tool'}`
 }
 
+const IDE_CONTEXT = /<(ide_[a-z_]+|system-reminder)>[\s\S]*?<\/\1>/g
+
 export function promptCaption(prompt: string | undefined): string {
-    return prompt ? `New task: ${truncate(prompt)}` : 'New task'
+    const text = prompt?.replace(IDE_CONTEXT, '').trim()
+    return text ? `New task: ${truncate(text)}` : 'New task'
 }

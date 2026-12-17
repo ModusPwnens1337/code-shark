@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Session titles in the pin tooltip and dives list no longer start with the editor's opened-file note.
+
 ## 0.1.3 (2026-12-17)
 
 - When the shark moves to a new session, the old session's pings and shore shells are cleared, so the ocean only shows the session it is following.
