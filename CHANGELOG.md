@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.3 (2026-12-17)
 
 - When the shark moves to a new session, the old session's pings and shore shells are cleared, so the ocean only shows the session it is following.
 - The build skill no longer asks you to start a new session for the review.
-- The READMEs give the Command Palette shortcut.
+- The READMEs give the Command Palette shortcut, and the demo GIF plays smoothly.
+- This changelog now ships with the extension and the npm package.
 
 ## 0.1.2 (2026-12-14)
 
