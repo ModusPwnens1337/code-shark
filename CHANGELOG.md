@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- When the shark moves to a new session, the old session's pings and shore shells are cleared, so the ocean only shows the session it is following.
 - The build skill no longer asks you to start a new session for the review.
 - The READMEs give the Command Palette shortcut.
 

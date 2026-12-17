@@ -1,5 +1,6 @@
 import { connectLive } from './liveStream.browser.mjs'
 import { SharkDirector } from './sharkDirector.browser.mjs'
+import { resetMarks } from './oceanLayout.browser.mjs'
 
 const MAX_LOG_ENTRIES = 80
 const LIVE_SECONDS = 20
@@ -121,7 +122,10 @@ export class LiveView {
 
     restore(sessionId) {
         if (this.restoredSessionId === sessionId) return
-        if (this.restoredSessionId) this.onReset?.()
+        if (this.restoredSessionId) {
+            resetMarks(this.ocean)
+            this.onReset?.()
+        }
         this.restoredSessionId = sessionId
         this.onRestore?.(sessionId)
     }
@@ -144,9 +148,9 @@ export class LiveView {
 
     present(event, t, quiet = false) {
         if (event.kind === 'subagentStop' && !this.director.babies.has(event.agentId)) return
-        const { accepted, node, cues } = this.director.handle(event, t)
-        if (!accepted) return
+        if (!this.director.accepts(event, t)) return
         if (!this.paused) this.restore(event.sessionId)
+        const { node, cues } = this.director.handle(event, t)
         if (!quiet) this.effects.apply(cues, t)
         if (this.director.focus && this.director.focus !== this.lastFocus) {
             this.lastFocus = this.director.focus
