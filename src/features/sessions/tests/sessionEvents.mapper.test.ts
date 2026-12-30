@@ -1,6 +1,7 @@
 import { parseSharkEvent, toSharkEvent } from '@/src/features/sessions/sessionEvents.mapper'
 import { HookPayload } from '@/src/features/sessions/hookPayload.schema'
 import { HookEventName, SharkEventKind } from '@/src/features/sessions/sessions.types'
+import { checkMap, checkReview } from '@/src/features/treasureMaps/treasureCheck.mapper'
 
 const BASE = '/home/dev/petshop'
 const CONTROLLER = `${BASE}/web/app/controllers/api/AuthController.php`
@@ -146,6 +147,25 @@ describe('toSharkEvent', () => {
         )
 
         expect(event.mapName).toBe('shop-42')
+    })
+
+    describe('after codeshark check', () => {
+        const map = { name: 'shop-42', title: 'Pets', summary: '', change: [], create: [], risks: [] }
+        const validMap = checkMap('shop-42', { ok: true, map }, () => true).lines.join('\n')
+        const validReview = checkReview('shop-42', { ok: true, review: { name: 'shop-42', title: 'Pets', findings: [] } }, () => true).lines.join('\n')
+        const brokenMap = checkMap('shop-42', { ok: false, reason: 'invalid', detail: 'title: Required' }, () => true).lines.join('\n')
+
+        test.each([
+            ['a passing map check', 'codeshark check shop-42', validMap, ['shop-42', null]],
+            ['a passing review check', 'codeshark check shop-42', validReview, [null, 'shop-42']],
+            ['a failing check', 'codeshark check shop-42', brokenMap, [null, null]],
+            ['a chained command', "cat > .codeshark/maps/shop-42.json <<'EOF'\n{}\nEOF\ncodeshark check shop-42 && git status", `${validMap}\nM src/pet.ts`, ['shop-42', null]],
+            ['a command that only mentions it', 'echo "run codeshark check shop-42"; cat old.log', validMap, [null, null]],
+        ])('handles %s', (_, command, stdout, names) => {
+            const event = toSharkEvent(payload({ hook_event_name: HookEventName.PostToolUse, tool_name: 'Bash', tool_input: { command }, tool_response: { stdout, stderr: '' } }), 'id', BASE)
+
+            expect([event.mapName, event.reviewName]).toEqual(names)
+        })
     })
 
     test('sends an MCP call to its server dock, named by the action', () => {

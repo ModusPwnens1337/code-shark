@@ -1,4 +1,6 @@
-import { commandTargets, isSearchCommand } from '@/src/features/sessions/bashCommand.mapper'
+import { bashCommand, commandTargets, folderBefore, isSearchCommand } from '@/src/features/sessions/bashCommand.mapper'
+import { HookPayload } from '@/src/features/sessions/hookPayload.schema'
+import { HookEventName } from '@/src/features/sessions/sessions.types'
 
 const BASE = '/home/dev/petshop'
 const CONTEXT = { baseDir: BASE, cwd: BASE }
@@ -47,6 +49,44 @@ describe('commandTargets', () => {
 
     test('names at most five targets', () => {
         expect(paths('ls web/a web/b web/c web/d web/e web/f web/g')).toHaveLength(5)
+    })
+})
+
+describe('bashCommand', () => {
+    const payload: HookPayload = { session_id: 's1', hook_event_name: HookEventName.PreToolUse, ts: 1, tool_name: 'Bash', tool_input: { command: 'ls src' } }
+
+    test('reads the command of a Bash call', () => {
+        expect(bashCommand(payload)).toBe('ls src')
+    })
+
+    test('is null for another tool or an input with no command', () => {
+        expect(bashCommand({ ...payload, tool_name: 'mcp__shell__run' })).toBeNull()
+        expect(bashCommand({ ...payload, tool_input: {} })).toBeNull()
+    })
+})
+
+describe('folderBefore', () => {
+    test.each([
+        ['no cd', 'RUN', BASE],
+        ['an absolute cd', 'cd /other && RUN', '/other'],
+        ['a quoted cd with a space', 'cd "/my shop" && RUN', '/my shop'],
+        ['an escaped space', 'cd /my\\ shop && RUN', '/my shop'],
+        ['a redirect after the cd', 'cd /other 2>/dev/null && RUN', '/other'],
+        ['the last of two cds', `cd /other; ls; cd ${BASE} && RUN`, BASE],
+        ['a relative cd after an absolute one', 'cd /other\ncd shop\nRUN', '/other/shop'],
+        ['an open subshell', '(cd /other && RUN)', '/other'],
+        ['a closed subshell', '(cd /other && ls); RUN', BASE],
+        ['a cd inside a heredoc', "cat > notes.md <<'EOF'\ncd /other\nEOF\nRUN", BASE],
+        ['a relative cd, already in the session folder', 'cd .. && RUN', BASE],
+        ['a home folder', 'cd ~/other && RUN', BASE],
+        ['a variable', 'cd "$OTHER" && RUN', BASE],
+        ['a cd after it', 'RUN; cd /other', BASE],
+    ])('follows %s', (_, command, folder) => {
+        expect(folderBefore(command, command.indexOf('RUN'), BASE)).toBe(folder)
+    })
+
+    test('leaves Git Bash drive paths alone on Windows', () => {
+        expect(folderBefore('cd /c/petshop && RUN', 17, 'C:\\petshop')).toBe('C:\\petshop')
     })
 })
 

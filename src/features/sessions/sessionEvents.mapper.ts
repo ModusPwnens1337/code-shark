@@ -1,5 +1,6 @@
-import { AgentResponseSchema, BashInputSchema, HookPayload, HookPayloadSchema } from '@/src/features/sessions/hookPayload.schema'
-import { isSearchCommand } from '@/src/features/sessions/bashCommand.mapper'
+import { AgentResponseSchema, HookPayload, HookPayloadSchema } from '@/src/features/sessions/hookPayload.schema'
+import { bashCommand, isSearchCommand } from '@/src/features/sessions/bashCommand.mapper'
+import { checkedNames } from '@/src/features/sessions/checkCommand.mapper'
 import { promptCaption, toolEndCaption, toolStartCaption } from '@/src/features/sessions/eventCaptions.mapper'
 import { toolEndTargets, toolStartTargets } from '@/src/features/sessions/toolTargets.mapper'
 import { testResult } from '@/src/features/sessions/testResult.mapper'
@@ -51,9 +52,8 @@ function spawnedAgent(payload: HookPayload): string | null {
 
 function isSearch(payload: HookPayload): boolean {
     if (payload.tool_name === ToolName.Grep || payload.tool_name === ToolName.Glob) return true
-    if (payload.tool_name !== ToolName.Bash) return false
-    const input = BashInputSchema.safeParse(payload.tool_input)
-    return input.success && isSearchCommand(input.data.command)
+    const command = bashCommand(payload)
+    return command !== null && isSearchCommand(command)
 }
 
 function touchedFile(payload: HookPayload, targets: SharkTarget[], folder: string): string | null {
@@ -65,7 +65,9 @@ function touchedFile(payload: HookPayload, targets: SharkTarget[], folder: strin
 }
 
 export function toSharkEvent(payload: HookPayload, id: string, baseDir: string, sharkFolder = DEFAULT_SHARK_FOLDER): SharkEvent {
-    const body = BUILDERS[payload.hook_event_name](payload, { baseDir, cwd: payload.cwd ?? baseDir })
+    const context = { baseDir, cwd: payload.cwd ?? baseDir }
+    const body = BUILDERS[payload.hook_event_name](payload, context)
+    const checked = checkedNames(payload, context)
     return {
         id,
         ts: payload.ts,
@@ -76,8 +78,8 @@ export function toSharkEvent(payload: HookPayload, id: string, baseDir: string, 
         tool: payload.tool_name ?? null,
         toolUseId: payload.tool_use_id ?? null,
         spawnedAgentId: spawnedAgent(payload),
-        mapName: touchedFile(payload, body.targets, `${sharkFolder}/${MAPS_SUBFOLDER}`),
-        reviewName: touchedFile(payload, body.targets, `${sharkFolder}/${REVIEWS_SUBFOLDER}`),
+        mapName: touchedFile(payload, body.targets, `${sharkFolder}/${MAPS_SUBFOLDER}`) ?? checked.mapName,
+        reviewName: touchedFile(payload, body.targets, `${sharkFolder}/${REVIEWS_SUBFOLDER}`) ?? checked.reviewName,
         testResult: testResult(payload),
         isSearch: isSearch(payload),
         ...body,

@@ -47,3 +47,10 @@ export type Review = {
 export type ReviewResult = { ok: true; review: Review } | { ok: false; reason: 'missing' | 'invalid'; detail: string }
 
 export const REVIEWS_FOLDER = 'reviews'
+
+export enum CheckLabel {
+    Map = 'Map',
+    Review = 'Review',
+}
+
+export const CHECK_PASSED = 'is valid:'
