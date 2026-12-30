@@ -12,6 +12,10 @@ Code Shark (usually http://localhost:7777) draws every tool call you make. The p
 
 ## 1. Read the task
 
+- First, look back over this session for earlier work: files you changed, or another treasure map you worked on. Go straight on if there is none, if it was for this same task, or if the user already said to carry on. Otherwise give the user this message and stop for an answer:
+
+  > This session already has earlier work in it. The kickoff will run here, but Code Shark keeps the earlier trail and jellyfish, and the new map can show files changed earlier as done or unplanned. For a clean map, start a new session and run the kickoff there. Or tell me to carry on here.
+
 - If it looks like a task ID (such as `PROJ-123` or `#42`) and a task tracker tool is connected (Jira, Linear, GitHub, ClickUp or another), read the task, its comments and attachments with it.
 - If it looks like a task ID but no tracker tool is connected, ask the user to paste the task details and stop.
 - If it is a description, that is the task. If it is too thin to plan from, ask for what is missing and stop.
@@ -43,7 +47,8 @@ Once the plan is written and reviewed, create `.codeshark/maps/<slug>.json` with
 - `change` lists files that exist today. `create` lists files the plan adds.
 - Each `why` is one short line in plain words.
 - Give a risk a `file` when it lives in one file, so its buoy sits next to it.
-- Check it with `codeshark check <slug>`. If that command is not available, use `curl -s http://localhost:7777/api/maps/<slug>`. Fix anything it reports and check again.
+- Run `codeshark check <slug>` on its own, with no pipe or other commands. Fix anything it reports and check again. A map written from the shell does not show by itself: a passing check is what opens it.
+- If that command is not available, use `curl -s http://localhost:7777/api/maps/<slug>`. That checks the map but does not open it, so the map must be saved with your file-writing tool.
 
 ## 4. Finish
 

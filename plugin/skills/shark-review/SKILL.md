@@ -41,7 +41,8 @@ Before fixing anything, create `.codeshark/reviews/<slug>.json` with your file-w
 - Paths are relative to the project root.
 - `severity` is `must` or `nit`. `source` is `review`, `copilot`, `person`, `checks` or `test`. `line` is optional.
 - Each `text` is one short line in plain words.
-- Check it with `codeshark check <slug>`. If that command is not available, use `curl -s http://localhost:7777/api/reviews/<slug>`.
+- Run `codeshark check <slug>` on its own, with no pipe or other commands. Fix anything it reports and check again. A review written from the shell does not show by itself: a passing check is what opens it.
+- If that command is not available, use `curl -s http://localhost:7777/api/reviews/<slug>`. That checks the review but does not open it, so the review must be saved with your file-writing tool.
 
 ## 4. Fix
 

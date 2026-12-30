@@ -52,7 +52,9 @@ Set Up also installs three skills for your agents:
 - **shark-build:** builds the plan, ticking off the map as files change.
 - **shark-review:** reviews the work and drops a jellyfish on each finding.
 
-Run them as `/shark-kickoff <task>` in Claude Code and Copilot, or `$shark-kickoff <task>` in Codex. Check a map or review file with `codeshark check <slug>`.
+Run them as `/shark-kickoff <task>` in Claude Code and Copilot, or `$shark-kickoff <task>` in Codex. `codeshark check <slug>` checks a map or review file. When your agent runs it and the file is valid, the map or review opens in the ocean. Run in your own terminal, it only checks.
+
+Start each kickoff in a new agent session. Code Shark clears the ocean when the session changes, so earlier work doesn't mix with the new map.
 
 ## Configuration
 

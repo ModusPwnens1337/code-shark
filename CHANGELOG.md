@@ -2,8 +2,14 @@
 
 ## Unreleased
 
+- A treasure map or review written from the shell now opens once your agent runs `codeshark check` and it passes.
+- Fixed jellyfish stay fixed when a review is reopened or checked again.
+- Follows Claude Code when `CLAUDE_CONFIG_DIR` is set.
+- `codeshark --version` prints the version.
+- A kickoff in a session with earlier work suggests starting a new one for a clean map.
 - Session titles in the pin tooltip and dives list no longer start with the editor's opened-file note.
 - A kickoff from a pasted description, with no task tracker, keeps that description in the plan for the build and review.
+- Run `codeshark init`, or Set Up in VS Code, again to get the new skill text.
 
 ## 0.1.3 (2026-12-17)
 
