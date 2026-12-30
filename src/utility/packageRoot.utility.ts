@@ -1,5 +1,8 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { z } from 'zod'
+
+const PackageFileSchema = z.object({ version: z.string() })
 
 export function packageRoot(from: string = __dirname): string {
     let folder = from
@@ -8,4 +11,8 @@ export function packageRoot(from: string = __dirname): string {
         folder = dirname(folder)
     }
     return folder
+}
+
+export function packageVersion(): string {
+    return PackageFileSchema.parse(JSON.parse(readFileSync(join(packageRoot(), 'package.json'), 'utf8'))).version
 }

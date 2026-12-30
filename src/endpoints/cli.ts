@@ -18,7 +18,7 @@ import { agentLines, defaultAgents, parseAgents, toggleAgents } from '@/src/feat
 import { AgentName } from '@/src/features/hook/hook.types'
 import { ensureDataFolder } from '@/src/utility/dataFolder.utility'
 import { codeSharkEnvironment, resetEnvironment } from '@/src/utility/environment.utility'
-import { packageRoot } from '@/src/utility/packageRoot.utility'
+import { packageRoot, packageVersion } from '@/src/utility/packageRoot.utility'
 
 const USAGE = `Code Shark: watch your AI agent swim through your code.
 
@@ -31,6 +31,7 @@ Usage: codeshark <command>
   check <slug>                  Check a treasure map or review file the agent wrote
   index                         Rebuild the map of the code
   hook                          Record one hook event from stdin (the agent runs this)
+  --version, -v                 Print the version
 `
 
 function say(text: string): void {
@@ -165,7 +166,11 @@ async function check([name]: string[]): Promise<void> {
     if (reports.some((report) => report.found && !report.valid)) process.exitCode = 1
 }
 
-const COMMANDS: Record<string, (args: string[]) => Promise<void>> = { start, index, init, uninstall, check, hook: runHook }
+async function version(): Promise<void> {
+    say(packageVersion())
+}
+
+const COMMANDS: Record<string, (args: string[]) => Promise<void>> = { start, index, init, uninstall, check, hook: runHook, '--version': version, '-v': version }
 
 export async function runCli(argv: string[]): Promise<void> {
     const [name, ...args] = argv

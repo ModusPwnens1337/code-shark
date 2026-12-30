@@ -66,8 +66,20 @@ function check(name, actual, expected) {
     write(path.join(project, 'src', 'pets', 'pet.ts'), 'export class Pet {\n}\n')
     execFileSync(process.execPath, [CLI, 'init', '--yes', '--agent', 'claude,copilot,codex'], { cwd: project, env, stdio: 'inherit' })
 
+    check('version', execFileSync(process.execPath, [CLI, '--version'], { cwd: project, env, encoding: 'utf8' }).trim(), readJson(path.join(ROOT, 'package.json')).version)
+
     const claude = readJson(path.join(project, '.claude', 'settings.local.json')).hooks.PreToolUse[0].hooks[0].command
     runHook(WINDOWS ? 'cmd' : 'sh', claude, { session_id: 'smoke-claude', hook_event_name: 'PreToolUse', cwd: project, tool_name: 'Read', tool_input: { file_path: path.join(project, 'src', 'app.ts') } })
+
+    runHook(WINDOWS ? 'cmd' : 'sh', claude, {
+        session_id: 'smoke-claude-config',
+        transcript_path: path.join(temp, 'my-claude', 'projects', 'pet-shop', 'smoke-claude-config.jsonl'),
+        hook_event_name: 'PreToolUse',
+        cwd: project,
+        model: 'test',
+        tool_name: 'Read',
+        tool_input: { file_path: path.join(project, 'src', 'app.ts') },
+    })
 
     const copilot = readJson(path.join(home, '.copilot', 'hooks', 'codeshark.json')).hooks.PreToolUse[0]
     runHook(WINDOWS ? 'powershell' : 'bash', WINDOWS ? copilot.powershell : copilot.bash, {
@@ -96,6 +108,7 @@ function check(name, actual, expected) {
         const index = await (await fetch(`http://localhost:${PORT}/api/index`)).json()
         check('mapped files', index.files, 2)
         check('Claude target', (await events('smoke-claude')).flatMap((event) => event.targets.map((target) => target.path)), ['src/app.ts'])
+        check('Claude target, custom config folder', (await events('smoke-claude-config')).flatMap((event) => event.targets.map((target) => target.path)), ['src/app.ts'])
         check('Copilot target', (await events('smoke-copilot')).flatMap((event) => event.targets.map((target) => target.path)), ['src/pets/pet.ts'])
         check('Codex target', (await events('smoke-codex')).flatMap((event) => event.targets.map((target) => target.path)), ['src/pets/pet.ts'])
         check('source route', (await fetch(`http://localhost:${PORT}/api/source?path=src/app.ts`)).status, 200)
