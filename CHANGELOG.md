@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Session titles in the pin tooltip and dives list no longer start with the editor's opened-file note.
+- A kickoff from a pasted description, with no task tracker, keeps that description in the plan for the build and review.
 
 ## 0.1.3 (2026-12-17)
 

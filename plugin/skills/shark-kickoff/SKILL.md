@@ -14,6 +14,7 @@ Code Shark (usually http://localhost:7777) draws every tool call you make. The p
 
 - If it looks like a task ID (such as `PROJ-123` or `#42`) and a task tracker tool is connected (Jira, Linear, GitHub, ClickUp or another), read the task, its comments and attachments with it.
 - If it looks like a task ID but no tracker tool is connected, ask the user to paste the task details and stop.
+- If it is a description, that is the task. If it is too thin to plan from, ask for what is missing and stop.
 - If nothing was given, ask what to kick off and stop.
 
 ## 2. Kick off
@@ -22,6 +23,7 @@ Code Shark (usually http://localhost:7777) draws every tool call you make. The p
 - Otherwise: find the code that runs today and its callers; look for prior art; ask the questions that would change the plan and stop for answers; write the plan to `<plans>/<slug>.md`; then have a fresh subagent review it if you can start one, or review it yourself in a separate pass.
 - `<plans>` is `plansFolder` from `.codeshark.json`, or `plans`.
 - `<slug>` is the task ID in lowercase (`proj-123`), or a short hyphenated name for the work (`pet-profile`).
+- With no task ID, put the user's description at the top of the plan. No tracker holds it, and later sessions only see the plan.
 
 ## 3. Draw the treasure map
 
