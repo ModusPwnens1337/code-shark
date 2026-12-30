@@ -259,7 +259,7 @@ function startLive() {
     buildMarkerKey()
     state.treasure.onShow = () => openPanel('map')
     state.live.onMap = (name, quiet) => state.treasure.load(name, { fly: !quiet })
-    state.live.onReview = (name, quiet) => state.treasure.loadReview(name, { fly: !quiet })
+    state.live.onReview = (event, quiet) => state.treasure.loadReview(event,{ fly: !quiet })
     state.live.onReset = () => state.treasure.reset()
     state.live.onEdit = (targets) => state.treasure.noteEdits(targets)
     state.live.onRestore = (sessionId) => state.treasure.restoreFrom(sessionId)

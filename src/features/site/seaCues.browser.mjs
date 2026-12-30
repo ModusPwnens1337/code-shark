@@ -2,11 +2,11 @@ import { hash } from './oceanLayout.browser.mjs'
 import { colorForFile } from './languages.browser.mjs'
 
 export const SEARCH_TOOLS = ['Grep', 'Glob']
+export const EDIT_TOOLS = ['Edit', 'MultiEdit', 'Write']
 
 export function isSearchEvent(event) {
     return Boolean(event.isSearch) || SEARCH_TOOLS.includes(event.tool)
 }
-const EDIT_TOOLS = ['Edit', 'MultiEdit', 'Write']
 const MAX_ECHOES = 30
 const PLANTED_DISTANCE = 0.62
 const MAX_PLANTED_RADIUS = 8

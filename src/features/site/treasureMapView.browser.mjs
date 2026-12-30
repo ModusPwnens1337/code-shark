@@ -1,12 +1,13 @@
 import { frameOf, markTreasure, placedMarks, planProgress } from './treasureMarks.browser.mjs'
-import { fixedFiles, markFindings, reviewProgress } from './reviewMarks.browser.mjs'
+import { ReviewStart, fixedFiles, markFindings, reviewProgress } from './reviewMarks.browser.mjs'
+import { EDIT_TOOLS } from './seaCues.browser.mjs'
 import { errorParts, mapHead, mapSections, reviewParts } from './treasurePanel.browser.mjs'
 import { drawTreasure } from './treasureRenderer.browser.mjs'
 import { coveredWidth } from './panels.browser.mjs'
 
 const FRAME_PADDING = 1.35
-const EDIT_TOOLS = ['Edit', 'MultiEdit', 'Write']
 const RESTORED_AT = -1000
+const LABELS = { maps: 'Map', reviews: 'Review' }
 
 async function fetchNamed(kind, name) {
     const response = await fetch(`/api/${kind}/${encodeURIComponent(name)}`)
@@ -25,7 +26,7 @@ export class TreasureMapView {
         this.marks = []
         this.edits = new Map()
         this.editSeq = 0
-        this.reviewSeq = 0
+        this.reviewStart = new ReviewStart()
         this.holding = false
         this.loadIds = { maps: 0, reviews: 0 }
         this.onShow = null
@@ -35,39 +36,50 @@ export class TreasureMapView {
     }
 
     load(name, options) {
-        return this.loadNamed('maps', 'Map', name, options)
+        const store = (map) => {
+            this.map = map
+        }
+        return this.loadNamed('maps', name, store, options)
     }
 
-    loadReview(name, options) {
-        this.reviewSeq = this.editSeq
-        return this.loadNamed('reviews', 'Review', name, options)
+    loadReview(event, options) {
+        this.reviewStart.open(event, this.editSeq)
+        return this.fetchReview(event.reviewName, options)
+    }
+
+    fetchReview(name, options) {
+        const seq = this.editSeq
+        const store = (review) => {
+            this.reviewStart.show(review, seq)
+            this.review = review
+        }
+        return this.loadNamed('reviews', name, store, options)
     }
 
     async restoreFrom(sessionId) {
         const response = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}`).catch(() => null)
         if (!response?.ok || this.map || this.review) return
         let mapName = null
-        let review = null
+        let reviewName = null
         for (const event of await response.json()) {
             if (event.kind !== 'toolEnd') continue
             if (EDIT_TOOLS.includes(event.tool)) this.noteEdits(event.targets, RESTORED_AT)
             if (event.mapName) mapName = event.mapName
-            if (event.reviewName) review = { name: event.reviewName, seq: this.editSeq }
+            if (event.reviewName) {
+                reviewName = event.reviewName
+                this.reviewStart.open(event, this.editSeq)
+            }
         }
         if (mapName) this.load(mapName, { fly: false, restoring: true })
-        if (review) {
-            this.loadReview(review.name, { fly: false, restoring: true })
-            this.reviewSeq = review.seq
-        }
+        if (reviewName) this.fetchReview(reviewName, { fly: false, restoring: true })
     }
 
-    async loadNamed(kind, label, name, { fly = true, restoring = false } = {}) {
+    async loadNamed(kind, name, store, { fly = true, restoring = false } = {}) {
         const loadId = ++this.loadIds[kind]
         const result = await fetchNamed(kind, name)
         if (loadId !== this.loadIds[kind] || (restoring && !result.ok)) return
-        this.problem = result.ok ? null : errorParts(label, name, result.detail)
-        if (result.ok && kind === 'maps') this.map = result.value
-        if (result.ok && kind === 'reviews') this.review = result.value
+        this.problem = result.ok ? null : errorParts(LABELS[kind], name, result.detail)
+        if (result.ok) store(result.value)
         this.refresh()
         this.toggle.hidden = false
         this.onShow?.()
@@ -96,7 +108,7 @@ export class TreasureMapView {
     }
 
     reviewView(onPick) {
-        const fixed = fixedFiles(this.edits, this.reviewSeq)
+        const fixed = fixedFiles(this.edits, this.reviewStart.seq)
         const marks = markFindings(this.ocean, this.review, fixed, this.edits)
         const parts = reviewParts(this.review, marks, reviewProgress(this.review, fixed), onPick, !this.map)
         return { parts, marks: marks.filter(Boolean) }
@@ -105,7 +117,7 @@ export class TreasureMapView {
     reset() {
         this.edits = new Map()
         this.editSeq = 0
-        this.reviewSeq = 0
+        this.reviewStart = new ReviewStart()
         this.hide()
     }
 

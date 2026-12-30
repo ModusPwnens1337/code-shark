@@ -1,5 +1,5 @@
 import { findNode } from './sharkDirector.browser.mjs'
-import { plantingSpot } from './seaCues.browser.mjs'
+import { EDIT_TOOLS, plantingSpot } from './seaCues.browser.mjs'
 
 const SWIRL = 2.4
 
@@ -9,6 +9,27 @@ function baseName(path) {
 
 export function fixedFiles(edits, sinceSeq) {
     return new Set([...edits].filter(([, edit]) => edit.seq > sinceSeq).map(([file]) => file))
+}
+
+export class ReviewStart {
+    constructor() {
+        this.name = null
+        this.seq = 0
+        this.shown = null
+    }
+
+    open(event, seq) {
+        if (event.reviewName === this.name && !EDIT_TOOLS.includes(event.tool)) return
+        this.name = event.reviewName
+        this.seq = seq
+        this.shown = null
+    }
+
+    show(review, seq) {
+        const content = JSON.stringify(review)
+        if (this.shown && this.shown !== content) this.seq = seq
+        this.shown = content
+    }
 }
 
 export function reviewProgress(review, fixed) {

@@ -1,11 +1,11 @@
 import { connectLive } from './liveStream.browser.mjs'
 import { SharkDirector } from './sharkDirector.browser.mjs'
 import { resetMarks } from './oceanLayout.browser.mjs'
+import { EDIT_TOOLS } from './seaCues.browser.mjs'
 
 const MAX_LOG_ENTRIES = 80
 const LIVE_SECONDS = 20
 const TOOLS_WITH_RESULT_CAPTIONS = ['Grep', 'Glob', 'Edit', 'MultiEdit']
-const EDIT_TOOLS = ['Edit', 'MultiEdit', 'Write']
 
 function deservesCaption(event) {
     return event.kind !== 'toolEnd' || Boolean(event.testResult) || TOOLS_WITH_RESULT_CAPTIONS.includes(event.tool)
@@ -158,7 +158,7 @@ export class LiveView {
         }
         if (event.kind === 'toolEnd' && EDIT_TOOLS.includes(event.tool)) this.onEdit?.(event.targets)
         if (event.mapName && event.kind === 'toolEnd') this.onMap?.(event.mapName, quiet)
-        if (event.reviewName && event.kind === 'toolEnd') this.onReview?.(event.reviewName, quiet)
+        if (event.reviewName && event.kind === 'toolEnd') this.onReview?.(event, quiet)
         if (event.testResult && node?.shell) node.testResult = event.testResult
         if (!quiet && node && event.kind === 'toolEnd') this.onCode?.(event, node)
         if (deservesCaption(event)) this.showCaption(event)
