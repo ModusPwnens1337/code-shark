@@ -47,9 +47,9 @@ function projectFor(args: string[], cwd: string): string | null {
 }
 
 function record(payload: JsonObject, args: string[]): void {
-    const agent = detectAgent(payload)
-    const wanted = parseAgentName(flag(args, '--agent'))
-    if (wanted && wanted !== agent) return
+    const installedFor = parseAgentName(flag(args, '--agent'))
+    const agent = detectAgent(payload, installedFor)
+    if (installedFor && installedFor !== agent) return
     const cwd = text(payload.cwd) ?? process.cwd()
     const project = projectFor(args, cwd)
     if (!project) return

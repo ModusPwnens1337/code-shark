@@ -22,7 +22,7 @@ function recording(name: string): JsonObject[] {
 
 function replay(name: string): string[] {
     return recording(name).flatMap((payload) =>
-        toClaudeRecords(detectAgent(payload), payload, (path) => FILES[path] ?? null, () => ['everything']).map((record) => {
+        toClaudeRecords(detectAgent(payload, null), payload, (path) => FILES[path] ?? null, () => ['everything']).map((record) => {
             const event = parseSharkEvent(JSON.stringify({ ...record, ts: 1 }), 'id', PROJECT)
             const targets = event?.targets.map((target) => (target.line ? `${target.path}:${target.line}-${target.endLine}` : target.path)) ?? []
             return event ? [event.caption, ...targets].join(' | ') : 'dropped'
@@ -36,13 +36,36 @@ describe('detectAgent', () => {
         ['copilot-pascal', AgentName.Copilot],
         ['codex', AgentName.Codex],
     ])('tells %s payloads apart', (name, agent) => {
-        expect(new Set(recording(name).map(detectAgent))).toEqual(new Set([agent]))
+        expect(new Set(recording(name).map((payload) => detectAgent(payload, null)))).toEqual(new Set([agent]))
     })
 
     test('keeps Claude payloads that carry a model', () => {
         const withModel = recording('claude').map((payload) => ({ ...payload, model: 'claude-opus-5-5', context_window: { context_window_size: 1000000 } }))
-        expect(new Set(withModel.map(detectAgent))).toEqual(new Set([AgentName.Claude]))
+        expect(new Set(withModel.map((payload) => detectAgent(payload, null)))).toEqual(new Set([AgentName.Claude]))
     })
+
+    test('keeps Claude payloads that carry a model from a custom config folder', () => {
+        expect(detectAgent({ model: 'claude-opus-5-5', transcript_path: '/home/dev/my-claude/projects/petshop/8379e711.jsonl' }, null)).toBe(AgentName.Claude)
+    })
+
+    test('trusts the hook it runs in when the payload names no agent', () => {
+        const payload = { model: 'gpt-6-luna', hook_event_name: 'Stop', transcript_path: null }
+
+        expect(detectAgent(payload, AgentName.Codex)).toBe(AgentName.Codex)
+        expect(detectAgent(payload, AgentName.Claude)).toBe(AgentName.Claude)
+        expect(detectAgent(payload, null)).toBe(AgentName.Claude)
+    })
+
+    test('knows Copilot payloads sent to the Claude hook', () => {
+        expect(new Set(recording('copilot-pascal').map((payload) => detectAgent(payload, AgentName.Claude)))).toEqual(new Set([AgentName.Copilot]))
+    })
+
+    test.each(['/home/dev/my-codex/sessions/2026/12/12/rollout-2026-12-12T20-51-22-01a2.jsonl', 'C:\\my-codex\\sessions\\rollout-2026-12-12-01a2.jsonl'])(
+        'knows a Codex session start from its transcript %s',
+        (path) => {
+            expect(detectAgent({ model: 'gpt-6-luna', hook_event_name: 'SessionStart', transcript_path: path }, null)).toBe(AgentName.Codex)
+        },
+    )
 })
 
 describe('Copilot recordings', () => {

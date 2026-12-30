@@ -2,12 +2,12 @@ import { fromCodex } from '@/src/features/hook/codexPayload.mapper'
 import { fromCopilot } from '@/src/features/hook/copilotPayload.mapper'
 import { AgentName, JsonObject, ReadFile, text } from '@/src/features/hook/hook.types'
 
-export function detectAgent(payload: JsonObject): AgentName {
+export function detectAgent(payload: JsonObject, installedFor: AgentName | null): AgentName {
     const transcript = text(payload.transcript_path) ?? ''
     if (/[\\/]\.claude[\\/]projects[\\/]/.test(transcript)) return AgentName.Claude
-    if ('turn_id' in payload || 'model' in payload || /[\\/]\.codex[\\/]/.test(transcript)) return AgentName.Codex
+    if ('turn_id' in payload || /[\\/]\.codex[\\/]|[\\/]rollout-[^\\/]*\.jsonl$/.test(transcript)) return AgentName.Codex
     if ('timestamp' in payload || /[\\/]\.copilot[\\/]/.test(transcript)) return AgentName.Copilot
-    return AgentName.Claude
+    return installedFor ?? AgentName.Claude
 }
 
 export function parseAgentName(value: string | undefined): AgentName | null {
