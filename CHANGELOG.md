@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4 (2026-12-30)
 
 - A treasure map or review written from the shell now opens once your agent runs `codeshark check` and it passes.
 - Fixed jellyfish stay fixed when a review is reopened or checked again.
